@@ -21,29 +21,31 @@ orders = open_orders()
 if user["role"] == "project_manager":
     orders = orders[orders["PM"] == user["username"]]
 
-ui.header("My Work Orders",
-          f"Your open work orders on {p4.today():%d %b %Y}: "
-          "what has been done, what is next and which ones will be late.", "Project manager")
+ui.header("My work orders",
+          f"Your open orders on {p4.today().day} {p4.today():%B %Y}: what is done, what is next and which may be late.")
 if orders.empty:
     st.info("No open work orders are assigned to you.")
     st.stop()
 
-ui.kpis([
-    ("My open work orders", len(orders)),
-    ("Likely late", int((orders["Late risk"] >= 50).sum()), "Open orders with a 50% or higher risk of missing their due date."),
-    ("Steps left", int(orders["Steps left"].sum()), "Real remaining steps of these work orders, from the log."),
-    ("Next due", f"{orders['Due date'].min():%d %b}",
-     "Due date = the usual delivery time for that part (the data has no due dates)."),
+ui.figures([
+    (len(orders), "open orders"),
+    (int((orders["Late risk"] >= 50).sum()), "likely to be late", "red"),
+    (int(orders["Steps left"].sum()), "steps left to do"),
+    (f"{orders['Due date'].min().day} {orders['Due date'].min():%b}", "earliest due date"),
 ])
 
 st.subheader("Open work orders, most at risk first")
-st.dataframe(orders.drop(columns=["PM"]) if user["role"] == "project_manager" else orders,
+st.dataframe((orders.drop(columns=["PM"]) if user["role"] == "project_manager" else orders)
+             .rename(columns={"Now at": "Next station"}),
              hide_index=True, width="stretch", column_config={
+                 **{k: st.column_config.DateColumn(k, format="D MMM YYYY")
+                    for k in ("Released", "Due date", "Expected finish")},
                  "Late risk": st.column_config.ProgressColumn("Late risk", format="%d%%", min_value=0, max_value=100)})
 
 update_panel.render(orders, user, key="pm_upd")
 
-wo = st.selectbox("Work order", orders["Work order"].tolist(),
+st.subheader("Look up one order")
+wo = st.selectbox("Order to look up", orders["Work order"].tolist(),
                   format_func=lambda x: f"{x}: {orders.set_index('Work order').at[x, 'Part']}")
 row = orders.set_index("Work order").loc[wo]
 case = p4.cases().loc[wo]
@@ -62,7 +64,7 @@ rest = [j for j in p4.backlog() if j.oid == wo][0].route
 
 left, right = st.columns([3, 2])
 with left:
-    st.subheader("Work done (from the log)")
+    st.subheader("Work done")
     if done.empty:
         st.caption("No step finished yet.")
     else:
@@ -76,9 +78,7 @@ with right:
     st.subheader("Still to do")
     st.dataframe(pd.DataFrame({"Step": rest, "State": ["Next"] + ["To do"] * (len(rest) - 1)}),
                  hide_index=True, width="stretch")
-    st.caption("The remaining steps, predicted from how earlier orders of this part continued (updates entered "
-               "in the app applied). Expected finish and late risk come from a model of the factory built from its "
-               "real records, with every open order competing for the machines.")
+    st.caption("Expected steps, based on how earlier orders of this part went.")
     mine = updates_4tu.updates(wo)
     if mine:
         st.markdown("**Updates entered**")

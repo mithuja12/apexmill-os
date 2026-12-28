@@ -1,30 +1,28 @@
 [theme]
-# "Precision industrial light": cool off-white canvas, white cards with thin slate borders, deep slate sidebar,
-# cobalt for actions. Bright colours are kept for status only: amber = bottleneck/warning, crimson = late/rework,
-# emerald = on time. Always light (factory offices are bright; dark mode washes out and prints badly).
+# White page, light blue sidebar, one calm blue for actions. Other colours carry meaning only:
+# amber = bottleneck, red = late, green = good. Always light (factory offices are bright).
 base = "light"
-primaryColor = "#1D4ED8"
-backgroundColor = "#F4F6F8"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F172A"
-borderColor = "#CBD5E1"
+primaryColor = "#1F5F99"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F7FB"
+textColor = "#1B2B3A"
+borderColor = "#C3D3E0"
 font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
 headingFont = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
-codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap, monospace"
-baseRadius = "6px"
+baseRadius = "4px"
 metricValueFontWeight = 600
 metricValueFontSize = "1.75rem"
-showSidebarBorder = false
-# Charts: cobalt first, then amber, slate, emerald, crimson.
-chartCategoricalColors = ["#1D4ED8", "#D97706", "#64748B", "#15803D", "#DC2626", "#0EA5E9", "#92400E", "#334155",
-                          "#7C3AED", "#BE185D"]
+showSidebarBorder = true
+# Charts: blue first, then amber, slate, green, red.
+chartCategoricalColors = ["#1F5F99", "#C77700", "#5B7083", "#2E7D4F", "#B3261E", "#4A9CC9", "#8A5A00", "#34495E",
+                          "#6B5CA5", "#A8446B"]
 
 [theme.sidebar]
-backgroundColor = "#0F172A"
-secondaryBackgroundColor = "#1E293B"
-textColor = "#E2E8F0"
-primaryColor = "#60A5FA"
-borderColor = "#334155"
+backgroundColor = "#DCEBF7"
+secondaryBackgroundColor = "#C7DEF0"
+textColor = "#17324D"
+primaryColor = "#1F5F99"
+borderColor = "#B7D0E4"
 
 [client]
 toolbarMode = "minimal"

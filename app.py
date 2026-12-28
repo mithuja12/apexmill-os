@@ -1,7 +1,7 @@
 """ApexMill OS entry point: sign-in and role-based routing.
 
-Factory Manager : Today (Overview, Can we deliver?), Improve (Where we lose time, Why orders are late),
-                  Records (Work orders, Settings), Process mining (Discovery, Conformance)
+Factory Manager : Today (Overview, Can we deliver?), Improve (Find the bottleneck, Why orders are late),
+                  Records (Work orders, Settings). The process-mining pages are for analysts and not registered.
 Project Manager : my work orders (real 4TU work orders open today, 1 Apr 2012)
 The customer dashboard was removed: the 4TU log has no customer records.
 Pages a role cannot see are not registered for it, so they cannot be opened by URL either.
@@ -29,7 +29,8 @@ if user["role"] == "factory_manager":
             st.Page("pages/3_Promise_Check.py", title="Can we deliver?", icon=":material/event_available:"),
         ],
         "Improve": [
-            st.Page("pages/2_Process_Map.py", title="Where we lose time", icon=":material/account_tree:"),
+            st.Page("pages/2_Process_Map.py", title="Find the bottleneck", icon=":material/hourglass_top:",
+                    url_path="bottleneck"),
             st.Page("portal/views/fm_why_late.py", title="Why orders are late", icon=":material/report:",
                     url_path="why-late"),
         ],
@@ -37,14 +38,6 @@ if user["role"] == "factory_manager":
             st.Page("portal/views/fm_projects.py", title="Work orders", icon=":material/folder_shared:"),
             st.Page("portal/views/fm_settings.py", title="Settings", icon=":material/settings:",
                     url_path="settings"),
-        ],
-        # 18 Dec: Event log, Variants and performance, Resources and root cause, Validation and backtest and
-        # Simulated shop moved to the slides (files kept, not in the sidebar).
-        "Process mining": [
-            st.Page("portal/views/mining_discovery.py", title="Discovery", icon=":material/explore:",
-                    url_path="discovery"),
-            st.Page("portal/views/mining_conformance.py", title="Conformance", icon=":material/rule:",
-                    url_path="conformance"),
         ],
     }
 elif user["role"] == "project_manager":

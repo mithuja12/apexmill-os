@@ -1,5 +1,7 @@
-"""Shared look and feel for every page: CSS, page headers, KPI rows, explainer boxes, and the three signature
-pieces of the ApexMill UI:
+"""Shared look and feel for every page: CSS and the building blocks.
+
+Manager pages use `header`, `answer` (the main answer in plain words), `figures` (key numbers in one row) and
+`bars` (labelled bars). The pieces below serve the analysts' process-mining pages, which are not in the menu:
 
 - `journey(step)`: the 5-step process-mining rail at the top of every mining page. Each page records its
   headline result with `finding(...)`, and the rail shows those results, so the analysis builds up as you go.
@@ -12,11 +14,11 @@ import html
 
 import streamlit as st
 
-TEAL = "#1D4ED8"   # name kept for callers; now the cobalt action colour
-AMBER = "#D97706"
-RED = "#DC2626"
-SLATE = "#0F172A"
-BORDER = "#CBD5E1"
+TEAL = "#1F5F99"   # name kept for callers; the blue action colour
+AMBER = "#C77700"
+RED = "#B3261E"
+SLATE = "#1B2B3A"
+BORDER = "#C3D3E0"
 MONO = "'IBM Plex Mono', monospace"
 
 _CSS = """
@@ -25,41 +27,56 @@ _CSS = """
 h1, h2, h3 {letter-spacing: -0.01em;}
 h3 {margin-top: 0.6rem !important;}
 
-/* ---------- page header: flat title, section label, one line of context ---------- */
-.am-header {padding: 0 0 0.9rem; margin-bottom: 1.1rem; border-bottom: 1px solid #CBD5E1;}
-.am-header h1 {font-size: 1.65rem; font-weight: 600; margin: 0; padding: 0; line-height: 1.2;}
-.am-header p {margin: 0.3rem 0 0 0; color: #475569; font-size: 0.95rem; max-width: 70rem;}
-.am-badge {font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  color: #475569; margin-bottom: 0.3rem;}
-.am-mono {font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums;}
+/* ---------- page header: title and one line of context ---------- */
+.am-header {margin-bottom: 1.4rem;}
+.am-header h1 {font-size: 1.9rem; font-weight: 600; margin: 0; padding: 0; line-height: 1.2;}
+.am-header p {margin: 0.35rem 0 0 0; color: #44586A; font-size: 1.05rem; max-width: 44rem;}
+[data-testid="stMain"] h3 {font-size: 1.3rem; font-weight: 600;}
+[data-testid="stCaptionContainer"] p {font-size: 0.92rem; color: #44586A;}
+[data-testid="stCaptionContainer"] {opacity: 1; color: #44586A;}
 
-/* ---------- metric cards ---------- */
-div[data-testid="stMetric"] {background: #FFFFFF; border-radius: 6px; padding: 0.8rem 1rem;}
-div[data-testid="stMetricLabel"] p {font-size: 0.82rem; color: #475569; font-weight: 500; white-space: normal;
-  line-height: 1.25;}
-div[data-testid="stMetricLabel"] {min-height: 1.9em;}
+/* ---------- metrics ---------- */
+div[data-testid="stMetricLabel"] p {font-size: 0.95rem; color: #44586A; white-space: normal; line-height: 1.3;}
+div[data-testid="stMetricValue"] {font-variant-numeric: tabular-nums;}
+
+/* ---------- sidebar: large, easy targets; the open page is white with a blue edge ---------- */
 [data-testid="stSidebarHeader"] img {height: 2.4rem; max-width: 100%;}
-div[data-testid="stMetricValue"] {font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums;}
+[data-testid="stSidebarNavLink"] {min-height: 2.6rem; padding-left: 0.7rem; border-left: 4px solid transparent;}
+[data-testid="stSidebarNavLink"] span {font-size: 1rem;}
+[data-testid="stSidebarNavLink"]:hover {background: #C7DEF0;}
+[data-testid="stSidebarNavLink"][aria-current="page"] {background: #FFFFFF; border-left-color: #1F5F99;}
+[data-testid="stNavSectionHeader"] {font-size: 0.92rem; color: #3B566F;}
+.am-user {font-weight: 600; font-size: 0.98rem;}
+.am-user span {display: block; font-weight: 400; font-size: 0.9rem; color: #3B566F;}
 
-/* ---------- tabs ---------- */
-button[data-baseweb="tab"] p {font-weight: 600;}
+/* ---------- keyboard focus is always visible ---------- */
+a:focus-visible, button:focus-visible {outline: 3px solid #1F5F99 !important; outline-offset: 2px;}
 
-/* ---------- graphviz charts on a soft card ---------- */
-div[data-testid="stGraphVizChart"] {background: #FFFFFF; border-radius: 6px; padding: 0.5rem;
-  border: 1px solid #CBD5E1;}
+/* ---------- the main answer on a page: one sentence, then the facts ---------- */
+.am-answer {border-left: 6px solid #5B7083; background: #F2F7FB; padding: 1.1rem 1.4rem; margin-bottom: 1.2rem;}
+.am-answer h2 {font-size: 1.55rem; font-weight: 600; margin: 0; padding: 0; line-height: 1.25;}
+.am-answer p {font-size: 1.08rem; margin: 0.45rem 0 0; line-height: 1.5; max-width: 48rem;}
+.am-answer.amber {border-left-color: #C77700; background: #FFF6E5;}
+.am-answer.red {border-left-color: #B3261E; background: #FDF0EF;}
+.am-answer.green {border-left-color: #2E7D4F; background: #EEF7F1;}
 
-/* ---------- sidebar user chip ---------- */
-.am-user {display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 10px;
-  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);}
-.am-user .av {width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-  background: #1D4ED8; color: #fff; font-weight: 600; font-size: 0.8rem;}
-.am-user .who {font-weight: 600; font-size: 0.88rem; line-height: 1.15;}
-.am-user .role {font-size: 0.72rem; opacity: 0.65;}
-.am-pill {display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 0.05rem 0.45rem;
-  border-radius: 999px; background: #d97706; color: #fff; margin-left: 0.3rem;}
+/* ---------- key figures in one row ---------- */
+.am-figs {display: flex; flex-wrap: wrap; gap: 0.9rem 3rem; margin: 0 0 1.4rem;}
+.am-figs div {font-size: 1rem; color: #44586A;}
+.am-figs b {display: block; font-size: 1.9rem; font-weight: 600; line-height: 1.2; color: #1B2B3A;
+  font-variant-numeric: tabular-nums;}
+.am-figs b.red {color: #B3261E;}
+
+/* ---------- labelled bars: name, bar, value ---------- */
+.am-bars {display: grid; grid-template-columns: minmax(7rem, 13rem) 1fr auto; gap: 0.6rem 0.9rem; align-items: center;
+  margin: 0.4rem 0 0.8rem; font-size: 1rem;}
+.am-bars .t {background: #E8F0F6; height: 1.15rem;}
+.am-bars .t i {display: block; height: 100%; background: #6FA3CC;}
+.am-bars .v {font-variant-numeric: tabular-nums; white-space: nowrap;}
+.am-bars .hi {font-weight: 600;} .am-bars .t.hi i {background: #C77700;}
 
 /* ---------- "What the data says" ---------- */
-.am-finding {display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.85rem 1.1rem; border-radius: 6px;
+.am-finding {display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.85rem 1.1rem; border-radius: 4px;
   margin: 0.2rem 0 1rem 0; border: 1px solid #F59E0B; background: #FFFBEB;}
 .am-finding .ic {font-size: 1.35rem; line-height: 1.2;}
 .am-finding .lbl {font-size: 0.68rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
@@ -70,11 +87,11 @@ div[data-testid="stGraphVizChart"] {background: #FFFFFF; border-radius: 6px; pad
 /* ---------- process-mining journey rail ---------- */
 .st-key-am_journey {margin-bottom: 0.4rem;}
 .st-key-am_journey [data-testid="stHorizontalBlock"] {gap: 0.55rem;}
-[class*="st-key-am_jstep_"] {position: relative; border-radius: 6px; padding: 0.55rem 0.7rem 0.6rem;
-  border: 1px solid #CBD5E1; background: #FFFFFF; height: 100%;
+[class*="st-key-am_jstep_"] {position: relative; border-radius: 4px; padding: 0.55rem 0.7rem 0.6rem;
+  border: 1px solid #C3D3E0; background: #FFFFFF; height: 100%;
   transition: border-color .15s ease, background .15s ease;}
-[class*="st-key-am_jstep_"]:hover {border-color: #1D4ED8;}
-[class*="st-key-am_jstep_"][class*="_on"] {border: 1.5px solid #1D4ED8; background: #EFF6FF;}
+[class*="st-key-am_jstep_"]:hover {border-color: #1F5F99;}
+[class*="st-key-am_jstep_"][class*="_on"] {border: 1.5px solid #1F5F99; background: #EFF6FF;}
 [class*="st-key-am_jstep_"][class*="_done"] {border-color: #93C5FD;}
 [class*="st-key-am_jstep_"] [data-testid="stPageLink"] a {padding: 0 !important; background: none !important;}
 [class*="st-key-am_jstep_"] [data-testid="stPageLink"] p {font-weight: 700; font-size: 0.95rem;}
@@ -98,7 +115,7 @@ div[data-testid="stGraphVizChart"] {background: #FFFFFF; border-radius: 6px; pad
 .am-st .nm {font-size: 0.72rem; margin-top: 0.35rem; line-height: 1.2; opacity: 0.85;}
 .am-st .n {font-family: "IBM Plex Mono", monospace; font-size: 1.05rem; font-weight: 700; margin-top: 0.1rem;}
 .am-st.idle .dot {background: rgba(127,127,127,0.35);} .am-st.idle .n {opacity: 0.35;}
-.am-st.busy .dot {background: #1D4ED8;}
+.am-st.busy .dot {background: #1F5F99;}
 .am-st.hot .dot {background: #d97706;}
 .am-st.neck .dot {background: #c2410c; box-shadow: 0 0 0 0 rgba(194,65,12,0.55); animation: am-pulse 1.8s infinite;}
 .am-st.neck .n {color: #c2410c;}
@@ -108,69 +125,25 @@ div[data-testid="stGraphVizChart"] {background: #FFFFFF; border-radius: 6px; pad
   100% {box-shadow: 0 0 0 0 rgba(194,65,12,0);}}
 
 /* ---------- navigation cards ---------- */
-[class*="st-key-am_card_"] {border-radius: 6px; padding: 0.8rem 0.95rem; height: 100%;
-  border: 1px solid #CBD5E1; background: #FFFFFF;}
-[class*="st-key-am_card_"]:hover {border-color: #1D4ED8;}
+[class*="st-key-am_card_"] {border-radius: 4px; padding: 0.8rem 0.95rem; height: 100%;
+  border: 1px solid #C3D3E0; background: #FFFFFF;}
+[class*="st-key-am_card_"]:hover {border-color: #1F5F99;}
 [class*="st-key-am_card_"] [data-testid="stPageLink"] p {font-weight: 700;}
 .am-cd {font-size: 0.82rem; opacity: 0.72; margin-top: -0.2rem;}
 
-/* ---------- Overview: stat cards ---------- */
-.am-stats {display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.2rem;}
-.am-stat {background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 6px; padding: 1rem 1.2rem;}
-.am-stat .l {font-size: 0.82rem; font-weight: 500; color: #475569;}
-.am-stat .v {display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.45rem;}
-.am-stat .v b {font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; font-size: 2rem;
-  font-weight: 600; line-height: 1.1;}
-.am-stat .v b.word {font-family: 'IBM Plex Sans', sans-serif; font-size: 1.7rem;}
-.am-stat .v span {font-size: 0.88rem; color: #475569;}
-.am-stat .n {font-size: 0.76rem; color: #475569; margin-top: 0.4rem;}
-.am-stat .red {color: #B91C1C;} .am-stat .amber {color: #B45309;}
-
-/* ---------- Overview: process flow strip ---------- */
-.am-panel {background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 6px; margin-bottom: 1.2rem;}
-.am-panel .hd {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;
-  padding: 0.85rem 1.2rem; border-bottom: 1px solid #E2E8F0;}
-.am-panel .hd h3 {margin: 0 !important; padding: 0; font-size: 1rem; font-weight: 600;}
-.am-legend {display: flex; gap: 0.9rem; font-size: 0.76rem; color: #475569;}
-.am-legend i {display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 0.35rem;
-  vertical-align: -1px;}
-.am-flowbody {padding: 1.4rem 1.2rem 1rem; overflow-x: auto; background-color: #FFFFFF;
-  background-image: radial-gradient(#E2E8F0 1px, transparent 1px); background-size: 16px 16px;}
-.am-route {display: flex; align-items: center; min-width: 940px;}
-.am-node {flex: 1 1 0; min-width: 0; background: #FFFFFF; border: 1px solid #94A3B8; border-radius: 4px;
-  padding: 0.55rem 0.65rem;}
-.am-node b {display: block; font-size: 0.8rem; font-weight: 600; line-height: 1.2;}
-.am-node .m {font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: #475569; margin-top: 0.3rem;
-  line-height: 1.35;}
-.am-node.neck {border: 2px solid #D97706; background: #FFFBEB;} .am-node.neck .m {color: #92400E;}
-.am-node.rw {border: 2px solid #DC2626; background: #FEF2F2;} .am-node.rw .m {color: #991B1B;}
-.am-edge {width: 46px; flex: 0 0 46px; text-align: center;}
-.am-edge span {font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: #334155;}
-.am-edge div {border-top-style: solid; border-top-color: #64748B;}
-.am-loops {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.1rem;
-  min-width: 940px;}
-.am-loop {background: #FFFFFF; border: 1px dashed #B45309; border-radius: 4px; padding: 0.55rem 0.75rem;}
-.am-loop b {font-family: 'IBM Plex Mono', monospace; font-size: 1.1rem; color: #92400E;}
-.am-loop div {font-size: 0.76rem; color: #334155;}
-.am-flownote {font-size: 0.76rem; color: #475569; margin-top: 0.9rem;}
-
 /* ---------- panel title inside a bordered container ---------- */
-.am-ph {font-size: 1rem; font-weight: 600; margin: 0 0 0.4rem;}
+.am-ph {font-size: 1.3rem; font-weight: 600; margin: 0 0 0.3rem;}
 
-/* ---------- Overview: rescue brief ---------- */
-.am-brief .who {font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem; color: #475569;}
-.am-brief .hl {font-size: 1.05rem; font-weight: 600; margin: 0.15rem 0 0.7rem;}
-.am-brief .cap {font-size: 0.7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
-  color: #475569; margin-top: 0.6rem;}
-.am-brief ul {margin: 0.35rem 0 0.4rem; padding-left: 1.1rem; font-size: 0.86rem; line-height: 1.55;}
-.am-fix {border: 1px solid #CBD5E1; border-radius: 4px; padding: 0.6rem 0.8rem; margin-top: 0.5rem;}
-.am-fix.best {border-color: #86EFAC; background: #F0FDF4;}
-.am-fix .r {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2rem 0.5rem;}
-.am-fix .r b {font-size: 0.9rem;} .am-fix .r span {font-family: 'IBM Plex Mono', monospace; font-size: 0.9rem;}
-.am-fix.best .r span, .am-fix.best .s {color: #166534;}
-.am-fix .s {font-size: 0.76rem; color: #475569; margin-top: 0.2rem;}
+/* ---------- Overview: help a late order ---------- */
+.am-brief .hl {font-size: 1.12rem; font-weight: 600; margin: 0.15rem 0 0.4rem;}
+.am-brief ul {margin: 0.2rem 0 0.6rem; padding-left: 1.2rem; font-size: 1rem; line-height: 1.55;}
+.am-fix {border: 1px solid #C3D3E0; border-radius: 4px; padding: 0.7rem 0.9rem; margin-bottom: 0.6rem; font-size: 1rem;}
+.am-fix.best {border: 2px solid #2E7D4F;}
+.am-fix b {display: block;}
+.am-fix .s {font-size: 0.95rem; color: #44586A; margin-top: 0.15rem;}
 
-@media (max-width: 640px) {.am-header h1 {font-size: 1.4rem;} .am-st {flex-basis: 25%; min-width: 0;}}
+@media (max-width: 640px) {.block-container {padding-top: 4.2rem;} .am-header h1 {font-size: 1.6rem;}
+  .am-bars {grid-template-columns: minmax(6rem, 9rem) 1fr auto;} .am-st {flex-basis: 25%; min-width: 0;}}
 </style>
 """
 
@@ -196,18 +169,41 @@ def inr(x: float) -> str:
     return f"₹{x:,.0f}"
 
 
-def user_chip(full_name: str, role: str, unread: int = 0) -> None:
-    initials = "".join(w[0] for w in full_name.replace("(", " ").split()[:2]).upper()
-    pill = f'<span class="am-pill">{unread}</span>' if unread else ""
-    st.markdown(f'<div class="am-user"><div class="av">{html.escape(initials)}</div><div>'
-                f'<div class="who">{html.escape(full_name)}{pill}</div><div class="role">{html.escape(role)}</div>'
-                f'</div></div>', unsafe_allow_html=True)
+def user_chip(full_name: str, role: str) -> None:
+    second = f"<span>{html.escape(role)}</span>" if role.lower() not in full_name.lower() else ""
+    st.markdown(f'<div class="am-user">{html.escape(full_name)}{second}</div>', unsafe_allow_html=True)
 
 
 def header(title: str, subtitle: str = "", badge: str = "") -> None:
-    b = f'<div class="am-badge">{badge}</div>' if badge else ""
+    """Page title and one line of context. `badge` is accepted for older callers and not shown."""
     s = f"<p>{subtitle}</p>" if subtitle else ""
-    st.markdown(f'<div class="am-header">{b}<h1>{title}</h1>{s}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="am-header"><h1>{title}</h1>{s}</div>', unsafe_allow_html=True)
+
+
+def answer(headline: str, text: str = "", tone: str = "") -> None:
+    """The page's main answer in plain words. tone: '', 'amber', 'red' or 'green'."""
+    p = f"<p>{html.escape(text)}</p>" if text else ""
+    st.markdown(f'<div class="am-answer {tone}"><h2>{html.escape(headline)}</h2>{p}</div>', unsafe_allow_html=True)
+
+
+def figures(items: list[tuple]) -> None:
+    """Key figures in one row: (value, what it means) or (value, what it means, 'red')."""
+    st.markdown('<div class="am-figs">' + "".join(
+        f'<div><b class="{rest[0] if rest else ""}">{html.escape(str(v))}</b>{html.escape(label)}</div>'
+        for v, label, *rest in items) + "</div>", unsafe_allow_html=True)
+
+
+def bars(values, fmt="{:.1f}", highlight: str | None = None) -> None:
+    """Horizontal bars with full names and written values (no axis to read). values: a Series or dict."""
+    items = list(values.items())
+    top = max((float(v) for _, v in items), default=0) or 1
+    out = []
+    for name, v in items:
+        hi = " hi" if name == highlight else ""
+        out.append(f'<div class="n{hi}">{html.escape(str(name))}</div>'
+                   f'<div class="t{hi}"><i style="width:{100 * float(v) / top:.1f}%"></i></div>'
+                   f'<div class="v{hi}">{html.escape(fmt.format(v))}</div>')
+    st.markdown(f'<div class="am-bars">{"".join(out)}</div>', unsafe_allow_html=True)
 
 
 def kpis(items: list[tuple], columns: int | None = None) -> None:

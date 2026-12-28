@@ -90,13 +90,12 @@ def _summary(f: dict) -> tuple[str, str]:
 def render(orders: pd.DataFrame, user: dict, key: str = "upd") -> None:
     with st.container(border=True):
         st.markdown('<div class="am-ph">Update a work order</div>', unsafe_allow_html=True)
-        st.caption("Enter what happened on the shop floor. Every forecast is recalculated from it; the original "
-                   "factory log is not changed.")
+        st.caption("Enter what happened on the shop floor. Finish dates are then worked out again.")
         if st.session_state.get(f"{key}_flash"):
             text, src = st.session_state.pop(f"{key}_flash")
             st.success(text)
-            st.caption("Summary written by AI from the recalculated numbers." if src == "gemini"
-                       else "Summary from a template (no AI key set); the numbers are the same.")
+            if src == "gemini":
+                st.caption("Summary written by AI from the new numbers.")
         if orders.empty:
             st.info("No open work orders to update.")
             return
@@ -142,4 +141,4 @@ def render(orders: pd.DataFrame, user: dict, key: str = "upd") -> None:
                     updates_4tu.clear()
                     st.rerun()
             else:
-                st.caption("None yet. Forecasts use the factory log alone.")
+                st.caption("None yet.")

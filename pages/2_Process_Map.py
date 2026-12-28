@@ -1,4 +1,6 @@
-"""Process Map page (Person B): how orders really flow, where they wait, and why they're late."""
+"""Find the bottleneck (Person B): which station holds up the work, and which orders are stuck there.
+
+Plain words only: the process graph and other process-mining detail stay on the analysts' pages."""
 import sys
 from pathlib import Path
 
@@ -15,7 +17,7 @@ from process_mining.analysis import (dfg_to_dot, discover_dfg, find_bottleneck, 
 
 from portal import ui  # noqa: E402
 
-st.set_page_config(page_title="Where we lose time · ApexMill OS", layout="wide")
+st.set_page_config(page_title="Find the bottleneck · ApexMill OS", layout="wide")
 from factory import promise_4tu as p4  # noqa: E402
 from process_mining import benchmark as bm  # noqa: E402
 
@@ -25,67 +27,75 @@ SHOP = "Simulated shop (ground truth)"
 world = REAL if p4.available() else SHOP
 
 if world == REAL:
-    ui.header("Where we lose time", "How 225 real orders moved through the factory, and where they waited.",
-              "Improve")
+    import altair as alt
+
+    from factory.promise_4tu_view import open_orders
+
+    ui.header("Find the bottleneck", "The station that holds up the most work, and the orders it affects.")
 
     @st.cache_data
     def load_real():
         ev = p4.log()
-        st_ = bm.stage_stats_generic(ev)
-        pos = ev.assign(i=ev.groupby("case_id").cumcount()).groupby("activity")["i"].median()
-        st_ = st_.loc[pos.sort_values().index.intersection(st_.index)]
-        st_ = st_.rename(columns={"avg_work_h": "avg_process_h"})
-        dfg, _, _ = discover_dfg(ev)
-        return ev, st_, dfg
+        orders = p4.cases().reset_index().rename(columns={"case_id": "order_id"})[["order_id", "on_time"]]
+        return bm.stage_stats_generic(ev), late_vs_on_time(ev, orders)[["late_h", "on_time_h"]].head(6) / 24
 
-    ev, stats, dfg = load_real()
-    c = p4.cases()
+    stats, lost = load_real()
     bneck = bm.bottleneck(stats)
     b = stats.loc[bneck]
-    waiting = ev["wait_h"].sum() / (ev["wait_h"].sum() + ev["busy_h"].sum())
-    ui.kpis([("Bottleneck", bneck, "The station where orders wait longest."),
-             ("Wait at the bottleneck", f"{b['avg_wait_h'] / 24:.0f} days",
-              f"Average wait before {bneck}, for about {b['avg_process_h']:.0f} hours of work."),
-             ("Time spent waiting", f"{waiting:.0%}", "Share of all order time spent waiting, not being worked on."),
-             ("Different routes", f"{c['trace'].nunique()}",
-              f"Distinct routes taken by {len(c)} orders: there is no single standard route.")])
+    opn = open_orders()
+    here = opn[opn["Now at"] == bneck]
 
-    st.subheader("How work flows")
-    view = st.segmented_control("Show", ["Main routes", "All routes"], default="Main routes",
-                                label_visibility="collapsed") or "Main routes"
-    min_n = 20 if view == "Main routes" else 5
-    keep = {a for (x, y), n in dfg.items() if n >= min_n for a in (x, y)}
-    st.graphviz_chart(dfg_to_dot(dfg, stats.loc[[a for a in stats.index if a in keep]], bneck,
-                                 min_count=min_n, rankdir="LR"), width="stretch")
-    st.caption("Each box is a station: average wait before it and work time. Each arrow shows how many orders "
-               "went from one station straight to the next. Red = bottleneck; dashed orange = work sent back. "
-               + ("Main routes = paths taken 20 or more times." if view == "Main routes"
-                  else "All routes = paths taken 5 or more times."))
+    ui.answer(f"{bneck} is the bottleneck",
+              f"An order waits about {b['avg_wait_h'] / 24:.0f} days at this station, but the work itself takes only "
+              f"about {b['avg_work_h']:.0f} hours. No other regular station has a longer average wait.", "amber")
 
-    left, right = st.columns(2)
+    left, right = st.columns(2, gap="large")
     with left:
-        st.subheader("Where late orders lose time")
-        orders = c.reset_index().rename(columns={"case_id": "order_id"})[["order_id", "on_time"]]
-        lv = late_vs_on_time(ev, orders)[["on_time_h", "late_h"]].head(6) / 24
-        lv.columns = ["On-time orders", "Late orders"]
-        st.bar_chart(lv, stack=False, horizontal=True, height=300, x_label="", y_label="", sort=False)
-        st.caption("Average days per order spent at each station (waiting and work), late orders against "
-                   "on-time ones.")
+        st.subheader("Average wait at each station")
+        top = stats[stats["eligible"]].head(8)
+        ui.bars(top["avg_wait_h"] / 24, "{:.1f} days", bneck)
+        rw = stats[stats["rework_stage"] & (stats["avg_wait_h"] > b["avg_wait_h"]) & (stats["visits"] >= bm.MIN_VISITS)]
+        if not rw.empty:
+            r = rw.iloc[0]
+            st.caption(f"{rw.index[0]} has a longer wait ({r['avg_wait_h'] / 24:.1f} days), but it only handles work "
+                       "sent back for repair, so it is not counted as the bottleneck.")
     with right:
-        st.subheader("Longest waits")
-        t = stats[stats["visits"] >= 20].sort_values("avg_wait_h", ascending=False).head(8)
-        table = pd.DataFrame({"Station": t.index, "Orders": t["visits"].astype(int),
-                              "Wait (days)": (t["avg_wait_h"] / 24).round(1),
-                              "Work (hours)": t["avg_process_h"].round(0).astype(int),
-                              "Sent back": (t["rework_share"] * 100).round(0).astype(int).astype(str) + "%"})
-        st.dataframe(table, hide_index=True, width="stretch")
-        st.caption("Stations visited 20 or more times, longest average wait first.")
+        st.subheader(f"Open orders that need {bneck} next ({len(here)})")
+        if here.empty:
+            st.success(f"No open order needs {bneck} next.")
+        else:
+            st.dataframe(here.sort_values("Due date")[["Work order", "Part", "Due date", "Expected finish"]],
+                         hide_index=True, width="stretch", column_config={
+                             "Due date": st.column_config.DateColumn("Due", format="D MMM"),
+                             "Expected finish": st.column_config.DateColumn("Expected", format="D MMM")})
+            st.caption("Earliest due date first. To speed one up, use “Help a late order” on the Overview.")
+
+    st.subheader("Where late orders lose the most time")
+    long = lost.rename(columns={"late_h": "Late orders", "on_time_h": "On-time orders"}).rename_axis(
+        "Station").reset_index().melt("Station", var_name="Orders", value_name="Days").dropna()
+    y = alt.Y("Station:N", sort=list(lost.index), title=None, axis=alt.Axis(labelLimit=320, labelFontSize=14, ticks=False, domain=False))
+    off = alt.YOffset("Orders:N", sort=["Late orders", "On-time orders"])
+    base = alt.Chart(long).encode(y=y, yOffset=off, x=alt.X("Days:Q", axis=None))
+    marks = base.mark_bar().encode(
+        color=alt.Color("Orders:N", sort=["Late orders", "On-time orders"],
+                        scale=alt.Scale(domain=["Late orders", "On-time orders"], range=["#B3261E", "#9DB9CF"]),
+                        legend=alt.Legend(title=None, orient="top", labelFontSize=14)),
+        tooltip=["Station", "Orders", alt.Tooltip("Days:Q", format=".1f")])
+    text = base.mark_text(align="left", dx=5, fontSize=13, color="#1B2B3A").encode(text=alt.Text("Days:Q", format=".1f"))
+    st.altair_chart((marks + text).properties(height=52 * len(lost) + 40), width="stretch")
+    st.caption("Average days an order spends at each station, waiting and being worked on.")
+
+    with st.expander("All stations in numbers"):
+        t = stats[stats["visits"] >= 20]
+        st.dataframe(pd.DataFrame({"Station": t.index, "Times visited": t["visits"].astype(int),
+                                   "Wait (days)": (t["avg_wait_h"] / 24).round(1),
+                                   "Work (hours)": t["avg_work_h"].round(0).astype(int)}),
+                     hide_index=True, width="stretch")
+        st.caption("Stations visited 20 or more times. Waits include nights and weekends.")
     st.stop()
 
 ui.header("Process Map", "The one-page summary: how 300 orders really flowed, where they waited and why "
           "they were late. Discovered with PM4Py; times are working hours.", "Process mining · overview")
-st.caption("Go deeper, one question at a time. Each step records what it found here.")
-ui.journey("")
 
 
 @st.cache_data
@@ -104,7 +114,7 @@ n_variants = ev.groupby("case_id")["activity"].apply(tuple).nunique()
 ui.kpis([("Orders on time", f"{orders['on_time'].mean():.0%}"), ("Bottleneck", bottleneck),
          ("Avg wait at bottleneck", f"{b['avg_wait_h']:.0f} h"),
          ("Orders with rework", f"{(orders['rework_count'] > 0).mean():.0%}"),
-         ("Process variants", n_variants, "Distinct routes through the factory. See Variants & Performance.")])
+         ("Process variants", n_variants, "Distinct routes through the factory.")])
 
 left, right = st.columns([2, 3])
 with left:

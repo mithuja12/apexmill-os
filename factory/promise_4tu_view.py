@@ -90,7 +90,8 @@ def _fix_labels() -> dict[str, str]:
 
 def render_what_if(spec: OrderSpec, baseline: SimResult) -> SimResult | None:
     labels = _fix_labels()
-    chosen = st.multiselect("Try a fix", list(labels), format_func=labels.get, default=["add_bottleneck_machine"])
+    chosen = st.multiselect("Choose one or more changes to test", list(labels), format_func=labels.get,
+                            placeholder="Choose a change")
     if not chosen:
         return None
     with st.spinner("Checking the factory with the fix..."):
@@ -138,7 +139,7 @@ def pm_of_part() -> dict[str, str]:
     return {**default, **{k: v for k, v in pm_overrides().items() if k in default}}
 
 
-@st.cache_data(show_spinner="Simulating the open work orders...", max_entries=8)
+@st.cache_data(show_spinner="Working out finish dates for the open orders...", max_entries=8)
 def _open_orders_sim(version: tuple = ()) -> pd.DataFrame:
     """Open 4TU work orders today (1 Apr 2012, updates applied) with their chance of finishing late (200 runs)."""
     # Paired runs (one random stream per order, factory/fixes_4tu.py): an update to one order changes only

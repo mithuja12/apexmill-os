@@ -2,7 +2,7 @@
 
 Person B: the factory model and its results (factory/promise_4tu.py, factory/promise_4tu_view.py).
 Person A: the page order, the Accept / Renegotiate / Reject card and the explanation (rfq/promise_slots.py).
-Decision first, in plain words; how the model works is on the analysts' pages.
+Decision first, in plain words.
 """
 import sys
 from pathlib import Path
@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from factory import promise_4tu  # noqa: E402
 
 st.set_page_config(page_title="Can we deliver? · ApexMill OS", layout="wide")
-ui.header("Can we deliver?", "Check a new order before you accept it.", "Today")
+ui.header("Can we deliver?", "Enter a new order to see if it can be finished on time, before you accept it.", "Today")
 
 if not promise_4tu.available():
     st.error("The factory's records are missing (data/external/Production_Data.csv). Open Settings and run the "
@@ -27,9 +27,10 @@ from factory.promise_4tu_view import (order_spec_input, render_chart, render_del
                                       render_what_if, run)
 from rfq.promise_slots import render_explanation, render_verdict  # noqa: E402
 
-spec = order_spec_input()
-if st.button("Check order", type="primary"):
-    st.session_state["promise_ran"] = True
+with st.container(border=True):
+    spec = order_spec_input()
+    if st.button("Check this order", type="primary"):
+        st.session_state["promise_ran"] = True
 
 if st.session_state.get("promise_ran"):
     result = run(spec)
@@ -43,7 +44,7 @@ if st.session_state.get("promise_ran"):
         st.subheader("Why")
         render_explanation()
 
-    st.subheader("What if we fix the factory?")
+    st.subheader("Would a change in the factory help?")
     better = render_what_if(spec, result)
 
     with st.expander("Chance of delivery by date"):

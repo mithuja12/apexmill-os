@@ -47,7 +47,7 @@ def process_mining():
     ev = p4.log()
     b = bm.bottleneck(bm.stage_stats_generic(ev))
     dfg, _, _ = discover_dfg(ev)
-    return b == EXPECTED["bottleneck"], f"Bottleneck {b} (expected {EXPECTED['bottleneck']}), {len(dfg)} paths in the process graph"
+    return b == EXPECTED["bottleneck"], f"Bottleneck {b} (expected {EXPECTED['bottleneck']}), {len(dfg)} routes between stations"
 
 
 def simulation():
@@ -57,7 +57,7 @@ def simulation():
     spec = OrderSpec("Ballnut", "", 25, p4.today() + timedelta(days=15))
     r = p4.run_promise_check(spec)          # same 200 runs as the Promise Check page
     p, safe = probability_by(r, spec.requested_due_date), earliest_safe_date(r, 0.85)
-    return 0 <= p <= 1, (f"Promise Check works: 25 Ballnut by {spec.requested_due_date:%d %b} = {p:.0%} on time, safe date "
+    return 0 <= p <= 1, (f"Works: 25 Ballnut by {spec.requested_due_date:%d %b} = {p:.0%} on time, safe date "
                          f"{safe:%d %b}" if safe else f"{p:.0%} on time, no safe date in range")
 
 
@@ -93,9 +93,9 @@ def gemini():
     return ok, f"{llm.model_name()}: {msg}"
 
 
-CHECKS = [("Real 4TU data file", data_file), ("Event log loads", event_log),
-          ("Process mining", process_mining), ("Simulation (Promise Check)", simulation),
-          ("Saved results", results_files), ("Find-a-fix agent", agent), ("Gemini", gemini)]
+CHECKS = [("Factory data file", data_file), ("Factory records", event_log),
+          ("Bottleneck", process_mining), ("Delivery check", simulation),
+          ("Saved results", results_files), ("Find a fix", agent), ("Gemini", gemini)]
 
 
 OPTIONAL = {"Gemini"}   # the app works without it (templates)

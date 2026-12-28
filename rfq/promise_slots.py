@@ -9,6 +9,7 @@ from datetime import date
 import streamlit as st
 
 from contracts import OrderSpec, SimResult
+from portal import ui
 from rfq.explain import explain_promise
 
 ACCEPT_P = 0.85        # on-time probability needed to accept as requested
@@ -28,20 +29,31 @@ def decide(p_requested: float, safe: date | None, n_pushed_late: int) -> tuple[s
                       "weeks we could safely promise.")
 
 
+def _day(d) -> str:
+    return f"{d.day} {d:%b}"
+
+
 def render_verdict(spec: OrderSpec, result: SimResult) -> str:
     from factory.promise import earliest_safe_date, probability_by
     p = probability_by(result, spec.requested_due_date)
     safe = earliest_safe_date(result, ACCEPT_P)
     verdict, reason = decide(p, safe, len(result.delayed_orders))
-    box = {"Accept": st.success, "Renegotiate": st.warning, "Reject": st.error}[verdict]
-    box(f"### {verdict}\n{reason}")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric(f"Chance by {spec.requested_due_date:%d %b}", f"{p:.0%}")
-    c2.metric("Most likely finish", f"{result.p50_completion.day} {result.p50_completion:%b}")
-    c3.metric("Safe date to promise", f"{safe.day} {safe:%b}" if safe else "none soon")
-    c4.metric("Current orders delayed", len(result.delayed_orders))
-    st.caption(f"Accept when we're at least {ACCEPT_P:.0%} sure and no current order is delayed; Renegotiate when a "
-               "later safe date exists; otherwise Reject.")
+    want, late = _day(spec.requested_due_date), len(result.delayed_orders)
+    if verdict == "Accept":
+        ui.answer("Yes, you can accept this order", reason, "green")
+    elif verdict == "Reject":
+        ui.answer("No, do not accept this order", reason, "red")
+    elif p >= ACCEPT_P:
+        ui.answer(f"You can make {want}, but other orders would be late", reason, "amber")
+    else:
+        text = f"There is only a {p:.0%} chance of finishing by {want}. By {_day(safe)} we are at least {ACCEPT_P:.0%} sure."
+        if late:
+            text += f" It would also delay {late} current order(s)."
+        ui.answer(f"Not by {want}. Offer {_day(safe)} instead", text, "amber")
+    ui.figures([(f"{p:.0%}", f"chance of finishing by {want}"),
+                (_day(result.p50_completion), "most likely finish"),
+                (_day(safe) if safe else "None soon", "safe date to promise"),
+                (late, "current orders delayed", "red" if late else "")])
     return verdict
 
 
@@ -50,5 +62,5 @@ def render_explanation() -> None:
     text, source = explain_promise(facts)
     if text:
         st.write(text)
-        st.caption("Written by AI from the results above." if source == "gemini"
-                   else "Standard wording (no AI key set in Settings).")
+        if source == "gemini":
+            st.caption("Written by AI from the results above.")

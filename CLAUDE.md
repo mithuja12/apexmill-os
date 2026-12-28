@@ -71,7 +71,7 @@ Python + Streamlit + Gemini + SimPy + PM4Py + Pandas + CSV. Demo data is simulat
   - UI: `factory/promise_4tu_view.py`; `pages/3_Promise_Check.py` uses it when the CSV exists, else the shop view.
   - `python -m process_mining.discover_sim` writes `factory_4tu.yaml` (record of the discovered model) and
     `benchmark_results/4tu_sim_validation.csv|json`, `4tu_sim_calibration.csv`. Tests: `tests/test_4tu.py`.
-- Shared UI helpers: `portal/ui.py` (`header`, `kpis`, `explain`, `inr`, `nav_cards`, `factory_line`, and for
+- Shared UI helpers: `portal/ui.py` (`header`, `answer`, `figures`, `bars`, `kpis`, `explain`, `inr`, `nav_cards`, `factory_line`, and for
   mining pages `MiningPage(step).finding(...)`, which fills the 5-step journey rail); theme (fonts, light/dark
   palettes, chart colours) in `.streamlit/config.toml`; logo in `portal/assets/`.
 
@@ -94,9 +94,11 @@ streamlit run app.py
   Reject: accept if P(on time by requested date) >= 0.85 and no current order pushed late; renegotiate if an
   85%-safe date exists; else reject; `decide()` is the pure rule) and `render_explanation()` (reads `promise_facts`).
 - Factory manager navigation (18 Dec, plain-language UI): Today (Overview = landing page, Can we deliver?),
-  Improve (Where we lose time = Process Map, Why orders are late = `portal/views/fm_why_late.py`),
-  Records (Work orders, Settings), Process mining (Discovery, Conformance). Manager pages use no
-  simulation/mining jargon ("Late risk", "Due date", "Safe date to promise"). Event log, Variants and
+  Improve (Find the bottleneck = `pages/2_Process_Map.py`, Why orders are late = `portal/views/fm_why_late.py`),
+  Records (Work orders, Settings). 28 Dec: the Process mining section (Discovery, Conformance) was removed from the
+  app; the manager only needs the bottleneck. Manager pages use no simulation/mining jargon, diagrams or decoration:
+  one main answer (`ui.answer`), key numbers (`ui.figures`), labelled bars (`ui.bars`); amber = bottleneck,
+  red = late, green = good. Discovery, Conformance, Event log, Variants and
   performance, Resources and root cause, Validation and backtest (`portal/views/analyst_validation.py`) and
   Simulated shop are kept as files but are not in the sidebar (their content is in the slides).
 - `portal.store.event_log(con)`: project-manager updates as an event log in `EVENT_LOG_COLUMNS` format.

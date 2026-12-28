@@ -12,10 +12,10 @@ from rfq import llm, settings
 
 user = auth.require_role("factory_manager")
 
-ui.header("Settings", "Your Gemini API key and model, and a check that the real 4TU data and every feature work.",
+ui.header("Settings", "The AI key, and a check that everything works.",
           "Admin")
-st.caption("One key is used for every Gemini call in the app: explanations and the Find-a-fix agent. "
-           "Gemini only words results; every number comes from the simulation and process mining.")
+st.caption("Gemini, Google's AI, only writes the explanations. Every number is calculated from the factory's own "
+           "records, so the app also works without a key.")
 if "settings_flash" in st.session_state:  # message from the action before the rerun
     st.success(st.session_state.pop("settings_flash"))
 
@@ -30,8 +30,7 @@ elif source == "environment":
     st.info(f"Key in use: `{settings.mask(llm.api_key())}` from the server's GEMINI_API_KEY environment "
             "variable. Save a key below to manage it here instead.")
 else:
-    st.warning("No API key yet. Everything works, but explanations and the agent's recommendation use fixed "
-               "templates instead of Gemini.")
+    st.warning("No API key yet. Everything works, but explanations use standard wording.")
 
 # ---------------- save / replace the key ----------------
 with st.form("api_key_form", clear_on_submit=True):
@@ -104,8 +103,8 @@ if save_model:
 # ---------------- system check ----------------
 st.divider()
 st.subheader("System check")
-st.caption("Tests the real 4TU data file, process mining, the simulation, the saved results, the Find-a-fix "
-           "agent and Gemini. Takes about 10 seconds.")
+st.caption("Checks the factory data, the bottleneck, the delivery check, Find a fix and Gemini. Takes about "
+           "10 seconds.")
 if st.button("Run system check", type="primary"):
     from portal import syscheck
     with st.spinner("Checking..."):

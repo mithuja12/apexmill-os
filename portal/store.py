@@ -14,12 +14,15 @@ import hashlib
 import hmac
 import math
 import os
+import re
+import secrets
 import sqlite3
+import time
 from datetime import date, datetime, timedelta
 
 import pandas as pd
 
-from costing import catalog
+from costing import catalog, mode
 from costing.factory_config import load_factory, stages_by_name
 from rfq import clock
 
@@ -28,7 +31,8 @@ ROLES = {"factory_manager": "Factory Manager", "project_manager": "Project Manag
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
     username TEXT PRIMARY KEY, full_name TEXT, role TEXT, customer_name TEXT,
-    salt TEXT, password_hash TEXT, created_at TEXT);
+    salt TEXT, password_hash TEXT, created_at TEXT, must_change INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS login_attempts (username TEXT PRIMARY KEY, fails INTEGER, locked_until REAL);
 CREATE TABLE IF NOT EXISTS projects (
     project_id TEXT PRIMARY KEY, customer_name TEXT, product_code TEXT, part_name TEXT, grade TEXT,
     thickness_mm REAL, quantity INTEGER, unit_price REAL, total_price REAL,
@@ -67,27 +71,127 @@ CUSTOMER_PHASE = {
 def connect(path=None) -> sqlite3.Connection:
     con = catalog.connect(path)
     con.executescript(SCHEMA)
+    if "must_change" not in {r["name"] for r in con.execute("PRAGMA table_info(users)")}:   # database from before 28 Dec
+        con.execute("ALTER TABLE users ADD COLUMN must_change INTEGER DEFAULT 0")
+        con.commit()
     return con
 
 
-def _hash(password: str, salt: str) -> str:
-    return hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 120_000).hex()
+MIN_PASSWORD = 10
+MAX_FAILS, LOCK_SECONDS = 5, 5 * 60
+_ROUNDS = 600_000
 
 
-def add_user(con, username: str, password: str, full_name: str, role: str, customer_name: str | None = None) -> None:
+def _hash(password: str, salt: str, rounds: int = _ROUNDS) -> str:
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), rounds).hex()
+    return f"{rounds}${digest}"
+
+
+def _matches(password: str, salt: str, saved: str) -> bool:
+    if "$" in saved:
+        return hmac.compare_digest(saved, _hash(password, salt, int(saved.split("$")[0])))
+    return hmac.compare_digest(saved, _hash(password, salt, 120_000).split("$")[1])   # saved before 28 Dec
+
+
+def _clean(username: str | None) -> str:
+    return (username or "").strip().lower()
+
+
+def add_user(con, username: str, password: str, full_name: str, role: str, customer_name: str | None = None,
+             must_change: bool = False) -> None:
     if role not in ROLES:
         raise ValueError(f"Unknown role {role}")
+    if user(con, username):
+        raise ValueError("That username already exists.")
     salt = os.urandom(16).hex()
-    con.execute("INSERT OR REPLACE INTO users VALUES (?,?,?,?,?,?,?)",
-                (username.strip().lower(), full_name, role, customer_name, salt, _hash(password, salt), _now()))
+    con.execute("INSERT INTO users (username, full_name, role, customer_name, salt, password_hash, created_at, "
+                "must_change) VALUES (?,?,?,?,?,?,?,?)",
+                (_clean(username), full_name, role, customer_name, salt, _hash(password, salt), _now(),
+                 int(must_change)))
     con.commit()
 
 
+def user(con, username: str) -> dict | None:
+    """One login. `stamp` changes with the password, so sessions opened with the old password can be ended."""
+    r = con.execute("SELECT * FROM users WHERE username = ?", (_clean(username),)).fetchone()
+    return {**{k: r[k] for k in ("username", "full_name", "role", "customer_name")},
+            "must_change": bool(r["must_change"]), "stamp": r["salt"]} if r else None
+
+
 def authenticate(con, username: str, password: str) -> dict | None:
-    row = con.execute("SELECT * FROM users WHERE username = ?", ((username or "").strip().lower(),)).fetchone()
-    if row is None or not hmac.compare_digest(row["password_hash"], _hash(password or "", row["salt"])):
+    row = con.execute("SELECT * FROM users WHERE username = ?", (_clean(username),)).fetchone()
+    if row is None:
+        _hash(password or "", "00" * 16)      # take as long as for a real username
         return None
-    return {k: row[k] for k in ["username", "full_name", "role", "customer_name"]}
+    return user(con, username) if _matches(password or "", row["salt"], row["password_hash"]) else None
+
+
+def locked_minutes(con, name: str) -> int:
+    r = con.execute("SELECT locked_until FROM login_attempts WHERE username = ?", (_clean(name),)).fetchone()
+    return max(0, math.ceil(((r["locked_until"] or 0) - time.time()) / 60)) if r else 0
+
+
+def note_attempt(con, name: str, ok: bool) -> None:
+    """Count wrong attempts; after MAX_FAILS in a row the name is locked for a few minutes."""
+    name = _clean(name)[:60]
+    if ok:
+        con.execute("DELETE FROM login_attempts WHERE username = ?", (name,))
+    else:
+        con.execute("INSERT INTO login_attempts VALUES (?, 1, 0) ON CONFLICT(username) DO UPDATE SET fails = fails + 1",
+                    (name,))
+        con.execute("UPDATE login_attempts SET fails = 0, locked_until = ? WHERE username = ? AND fails >= ?",
+                    (time.time() + LOCK_SECONDS, name, MAX_FAILS))
+    con.commit()
+
+
+def sign_in(con, username: str, password: str) -> tuple[dict | None, str]:
+    """(user, "") or (None, what to tell them)."""
+    wait = locked_minutes(con, username)
+    if wait:
+        return None, f"Too many wrong attempts. Try again in {wait} minute{'s' if wait > 1 else ''}."
+    u = authenticate(con, username, password)
+    note_attempt(con, username, u is not None)
+    return u, "" if u else "Wrong username or password."
+
+
+def password_problem(password: str, username: str = "") -> str | None:
+    """What is wrong with a new password, in plain words, or None."""
+    p = (password or "").lower()
+    if len(p) < MIN_PASSWORD:
+        return f"Use at least {MIN_PASSWORD} characters."
+    if len(set(p)) < 5 or p in ("password123", "1234567890", "qwertyuiop", "password1234"):
+        return "That password is too easy to guess."
+    if _clean(username) and _clean(username) in p:
+        return "Don't use the username in the password."
+    return None
+
+
+def username_problem(username: str) -> str | None:
+    if not re.fullmatch(r"[a-z0-9._-]{3,30}", _clean(username)):
+        return "Use 3 to 30 letters, numbers, dots or dashes for the username, without spaces."
+    return None
+
+
+def temporary_password() -> str:
+    """A random one-time password that is easy to read out, e.g. k7mf-9xqa-tw3e."""
+    letters = "abcdefghjkmnpqrstuvwxyz23456789"
+    return "-".join("".join(secrets.choice(letters) for _ in range(4)) for _ in range(3))
+
+
+def set_password(con, username: str, password: str, must_change: bool = False) -> None:
+    salt = os.urandom(16).hex()
+    con.execute("UPDATE users SET salt = ?, password_hash = ?, must_change = ? WHERE username = ?",
+                (salt, _hash(password, salt), int(must_change), _clean(username)))
+    con.commit()
+    note_attempt(con, username, True)      # a new password also unlocks the login
+
+
+def delete_user(con, username: str) -> None:
+    u = user(con, username)
+    if u and u["role"] == "factory_manager" and len(users(con, "factory_manager")) == 1:
+        raise ValueError("This is the only factory manager. Add another one first.")
+    con.execute("DELETE FROM users WHERE username = ?", (_clean(username),))
+    con.commit()
 
 
 def users(con, role: str | None = None) -> list[dict]:
@@ -380,7 +484,11 @@ DEMO_PROJECTS = [
 
 
 def seed_demo(con, today: date | None = None) -> bool:
-    """Create demo users and projects once. Returns True if it seeded."""
+    """Create demo users and projects once. Returns True if it seeded. Never touches a real factory's database."""
+    if not mode.DEMO:
+        file = con.execute("PRAGMA database_list").fetchone()["file"]
+        if file and os.path.realpath(file) == os.path.realpath(catalog.DB_PATH):
+            return False
     if con.execute("SELECT COUNT(*) FROM users").fetchone()[0] > 0:
         return False
     today = today or clock.today()

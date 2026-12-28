@@ -2,22 +2,44 @@
 from __future__ import annotations
 
 import base64
+import hmac
 from pathlib import Path
 
 import streamlit as st
 
+from costing import mode
 from portal import store
 
 
 def get_con():
     """A fresh SQLite connection per script run (sqlite connections are not shared across threads)."""
     con = store.connect()
-    store.seed_demo(con)
+    if mode.DEMO:
+        store.seed_demo(con)
     return con
 
 
+def remember(user: dict) -> None:
+    st.session_state["user"] = user
+
+
 def current_user() -> dict | None:
-    return st.session_state.get("user")
+    """The signed-in user, checked against the database on every page: a removed login or a changed password ends
+    the session at once."""
+    kept = st.session_state.get("user")
+    if kept is None:
+        return None
+    now = store.user(get_con(), kept["username"])
+    if now is None or now["stamp"] != kept.get("stamp"):
+        st.session_state.clear()
+        return None
+    remember(now)
+    return now
+
+
+def is_demo_account(username: str) -> bool:
+    """Demo accounts keep their published password, so the demo buttons always work."""
+    return mode.DEMO and username in {u for u, *_ in store.DEMO_USERS}
 
 
 _STYLE = """
@@ -76,11 +98,50 @@ _QUICK = [("fm", ":material/factory:", "Factory manager"),
 
 
 def _sign_in(username: str, password: str) -> None:
-    user = store.authenticate(get_con(), username, password)
+    user, message = store.sign_in(get_con(), username, password)
     if user is None:
-        st.error("Wrong username or password.")
+        st.error(message)
     else:
-        st.session_state["user"] = user
+        remember(user)
+        st.rerun()
+
+
+def _first_setup() -> None:
+    """A real factory's first start: whoever holds the setup code creates the first factory manager."""
+    st.markdown('<div class="am-login"><h2>Set up your factory</h2><p>Create the first factory manager. You can add '
+                'project managers after that.</p></div>', unsafe_allow_html=True)
+    code = mode.setting("SETUP_CODE")
+    if len(code) < 8:
+        st.warning("This app is not set up yet. Add a SETUP_CODE of at least 8 characters to its private settings "
+                   "file (secrets.toml), restart it, and open this page again.")
+        return
+    with st.form("setup", border=False):
+        given = st.text_input("Setup code", type="password", help="From the person who installed the app.")
+        name = st.text_input("Your full name", autocomplete="name")
+        username = st.text_input("Choose a username", autocomplete="username")
+        password = st.text_input("Choose a password", type="password", autocomplete="new-password",
+                                 help=f"At least {store.MIN_PASSWORD} characters. A few unrelated words work well.")
+        again = st.text_input("Password again", type="password", autocomplete="new-password")
+        ok = st.form_submit_button("Create factory manager", width="stretch", type="primary")
+    if not ok:
+        return
+    con = get_con()
+    wait = store.locked_minutes(con, "(setup)")
+    if wait:
+        st.error(f"Too many wrong attempts. Try again in {wait} minutes.")
+        return
+    right = hmac.compare_digest(given.strip().encode(), code.encode())
+    store.note_attempt(con, "(setup)", right)
+    problem = ("The setup code is not right." if not right else "Enter your full name." if not name.strip() else
+               store.username_problem(username) or store.password_problem(password, username)
+               or ("The two passwords are not the same." if password != again else None))
+    if problem:
+        st.error(problem)
+    elif store.users(con):
+        st.error("The first factory manager already exists. Reload the page to sign in.")
+    else:
+        store.add_user(con, username, password, name.strip(), "factory_manager")
+        remember(store.user(con, username))
         st.rerun()
 
 
@@ -91,6 +152,9 @@ def login_page() -> None:
     with left:
         st.markdown(_intro(), unsafe_allow_html=True)
     with right, st.container(key="am_login"):
+        if not store.users(get_con()):
+            _first_setup()
+            return
         st.markdown('<div class="am-login"><h2>Sign in</h2><p>Enter your username and password.</p></div>',
                     unsafe_allow_html=True)
         with st.form("login", border=False):
@@ -99,6 +163,10 @@ def login_page() -> None:
             ok = st.form_submit_button("Sign in", width="stretch", type="primary")
         if ok:
             _sign_in(username, password)
+        if not mode.DEMO:
+            st.markdown('<div class="am-demo">Forgot your password? Ask your factory manager for a new one.</div>',
+                        unsafe_allow_html=True)
+            return
         st.markdown('<div class="am-demo">Just looking? Open the demo as:</div>', unsafe_allow_html=True)
         demo = {u: p for u, p, *_ in store.DEMO_USERS}
         for col, (u, icon, label) in zip(st.columns(2), _QUICK):

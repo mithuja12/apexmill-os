@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from factory import promise_4tu as p4
-from factory.promise_4tu_view import PROJECT_MANAGERS, open_orders, pm_of_part, set_pm_for_part
+from factory.promise_4tu_view import forget_pm, open_orders, pm_of_part, set_pm_for_part
 from portal import auth, store, ui, update_panel
 
 user = auth.require_role("factory_manager")
@@ -22,7 +22,7 @@ c, cut = p4.cases(), p4.TODAY
 opn = open_orders().set_index("Work order")
 pm = pm_of_part()
 full = {u["username"]: u["full_name"].replace(" (Project Manager)", "") for u in store.users(con)}
-pm_names = [u["username"] for u in store.users(con, "project_manager")] or list(PROJECT_MANAGERS)
+pm_names = [u["username"] for u in store.users(con, "project_manager")]
 rows = []
 for oid, r in c.iterrows():
     is_open = oid in opn.index
@@ -79,11 +79,13 @@ with tab_pm:
     r.dataframe(parts.assign(PM=parts["PM"].map(lambda u: full.get(u, u))).rename(columns={"PM": "Project manager"})
                 .sort_values("Open work orders", ascending=False), hide_index=True, width="stretch", height=240)
 
+    if not pm_names:
+        st.info("No project managers yet. Add one in the Logins tab, and orders are shared out automatically.")
     with st.form("reassign"):
         a, b = st.columns(2)
         part = a.selectbox("Part type", parts.sort_values("Open work orders", ascending=False)["Part type"])
         new_pm = b.selectbox("Project manager", pm_names, format_func=lambda u: full.get(u, u))
-        if st.form_submit_button("Move part type"):
+        if st.form_submit_button("Move part type", disabled=not pm_names):
             if pm.get(part) == new_pm:
                 st.warning(f"{part} is already with {full.get(new_pm, new_pm)}.")
             else:
@@ -96,22 +98,53 @@ with tab_pm:
                 st.rerun()
 
 with tab_logins:
-    users = pd.DataFrame([u for u in store.users(con) if u["role"] != "customer"]).drop(columns=["customer_name"])
-    users["role"] = users["role"].map(store.ROLES)
-    st.dataframe(users.rename(columns={"username": "Username", "full_name": "Name", "role": "Role"}), hide_index=True, width="stretch")
-    with st.form("new_user", clear_on_submit=True):
+    logins = [u for u in store.users(con) if u["role"] != "customer"]
+    st.dataframe(pd.DataFrame([{"Name": u["full_name"], "Username": u["username"], "Role": store.ROLES[u["role"]]}
+                               for u in logins]), hide_index=True, width="stretch")
+    if st.session_state.get("login_flash"):
+        text, one_time = st.session_state.pop("login_flash")
+        st.success(text)
+        if one_time:
+            st.code(one_time, language=None)
+            st.caption("Write this one-time password down now. It is shown only once. They choose their own password "
+                       "when they first sign in.")
+    left, right = st.columns(2, gap="large")
+    with left, st.form(f"new_user_{len(logins)}"):   # a new form, so empty, after each added login
         st.markdown("**Add a login**")
-        c1, c2, c3, c4 = st.columns(4)
-        username = c1.text_input("Username")
-        password = c2.text_input("Password", type="password")
-        role = c3.selectbox("Role", ["project_manager", "factory_manager"], format_func=lambda r: store.ROLES[r])
-        name = c4.text_input("Full name")
-        if st.form_submit_button("Create login"):
-            if not username or len(password) < 6:
-                st.error("Username and a password of at least 6 characters are required.")
-            elif con.execute("SELECT 1 FROM users WHERE username = ?", (username.strip().lower(),)).fetchone():
-                st.error("That username already exists.")
+        name = st.text_input("Full name")
+        username = st.text_input("Username")
+        role = st.selectbox("Role", ["project_manager", "factory_manager"], format_func=lambda r: store.ROLES[r])
+        if st.form_submit_button("Add login", type="primary"):
+            problem = ("Enter their full name." if not name.strip() else store.username_problem(username)
+                       or ("That username already exists." if store.user(con, username) else None))
+            if problem:
+                st.error(problem)
             else:
-                store.add_user(con, username, password, name or username, role)
-                st.success(f"Login created for {username}. A new project manager gets work orders once a part type "
-                           "is reassigned to them above.")
+                pw = store.temporary_password()
+                store.add_user(con, username, pw, name.strip(), role, must_change=True)
+                st.session_state["login_flash"] = (f"Login added for {name.strip()}. Username: "
+                                                   f"{username.strip().lower()}. One-time password:", pw)
+                st.rerun()
+    with right, st.container(border=True):
+        st.markdown("**Change a login**")
+        others = [u["username"] for u in logins if u["username"] != user["username"]
+                  and not auth.is_demo_account(u["username"])]
+        if not others:
+            st.caption("There are no other logins to change. The demo logins are fixed." if auth.is_demo_account("fm")
+                       else "There are no other logins yet.")
+        else:
+            who = st.selectbox("Login", others, format_func=lambda u: f"{full.get(u, u)} ({u})")
+            if st.button("Give a new one-time password"):
+                pw = store.temporary_password()
+                store.set_password(con, who, pw, must_change=True)
+                st.session_state["login_flash"] = (f"New one-time password for {full.get(who, who)}:", pw)
+                st.rerun()
+            sure = st.checkbox(f"Yes, remove {full.get(who, who)}", key=f"sure_{who}")
+            if st.button("Remove login", disabled=not sure):
+                try:
+                    store.delete_user(con, who)
+                    forget_pm(who, user["username"])
+                    st.session_state["login_flash"] = (f"{full.get(who, who)} can no longer sign in.", None)
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))

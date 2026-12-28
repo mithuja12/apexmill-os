@@ -103,7 +103,12 @@ streamlit run app.py
   Simulated shop are kept as files but are not in the sidebar (their content is in the slides).
 - `portal.store.event_log(con)`: project-manager updates as an event log in `EVENT_LOG_COLUMNS` format.
 - Roles and routing live in `app.py` (`st.navigation`): only the factory manager sees Process Map, Promise Check,
-  RFQ / Quote and Process and Optimisation. Demo logins are listed on the sign-in page.
+  RFQ / Quote and Process and Optimisation.
+- 28 Dec, **demo or real factory** (`costing/mode.py`): `DEMO_LOGINS = "on"` in secrets.toml shows the demo accounts and uses
+  `costing/db/apexmill.db`; otherwise there are no demo accounts and the app uses `costing/db/factory.db`. First start of a real
+  copy needs `SETUP_CODE`. Logins (`portal/store.py`): one-time passwords (`must_change`), lockout after 5 wrong attempts, sessions
+  end when a password changes or a login is removed (`stamp`). Setup guide: `docs/customer_setup.md`. Tests: `tests/test_logins.py`;
+  `tests/conftest.py` keeps tests on the demo setup.
 - Tests: `python -m pytest -q tests/`.
 - Gemini key and model: `rfq.llm.api_key()` and `model_name()` read GEMINI_API_KEY / GEMINI_MODEL, which Streamlit loads
   from `.streamlit/secrets.toml`; all Gemini calls must go through `rfq.llm`. `rfq.settings` (`get`/`put`/`delete`, table

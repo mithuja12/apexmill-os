@@ -3,7 +3,7 @@
 ## Before you start
 
 1. The factory data file is in `data/external/Production_Data.csv` (see the README in that folder).
-2. The Gemini key is in `.streamlit/secrets.toml` (copy `secrets.toml.example`).
+2. `.streamlit/secrets.toml` has the Gemini key and `DEMO_LOGINS = "on"` (copy `secrets.toml.example`).
 3. Start the app: `.venv\Scripts\python -m streamlit run app.py`, then open http://localhost:8501.
 4. Sign in as the factory manager, open **Settings** and click **Run system check**. Every line should be green.
 5. Open **Overview**, **Find the bottleneck** and **Can we deliver?** once, so they load quickly in the demo.

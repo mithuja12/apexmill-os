@@ -22,6 +22,13 @@ if user is None:
 ui.brand()
 auth.sidebar(user)
 
+password_page = st.Page("portal/views/my_password.py", title="My password", icon=":material/key:",
+                        url_path="my-password")
+if user["must_change"]:      # signed in with a one-time password: nothing else opens until they choose their own
+    st.navigation([password_page]).run()
+    st.stop()
+account = {} if auth.is_demo_account(user["username"]) else {"Account": [password_page]}
+
 if user["role"] == "factory_manager":
     pages = {
         "Today": [
@@ -39,10 +46,11 @@ if user["role"] == "factory_manager":
             st.Page("portal/views/fm_settings.py", title="Settings", icon=":material/settings:",
                     url_path="settings"),
         ],
+        **account,
     }
 elif user["role"] == "project_manager":
-    pages = [st.Page("portal/views/pm_projects.py", title="My Work Orders", icon=":material/construction:",
-                     default=True)]
+    pages = {"Today": [st.Page("portal/views/pm_projects.py", title="My work orders", icon=":material/construction:",
+                               default=True)], **account}
 else:   # no customer dashboard: the real 4TU log has no customer records
     st.error("This account has no dashboard. Sign in as the factory manager or a project manager.")
     st.stop()

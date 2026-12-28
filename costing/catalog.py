@@ -21,7 +21,9 @@ from datetime import datetime
 from rfq import clock
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent / "db" / "apexmill.db"
+from costing import mode
+
+DB_PATH = mode.DB_PATH      # the demo and a real factory use different files (costing/mode.py)
 CURRENCY = "INR"
 
 SCHEMA = """

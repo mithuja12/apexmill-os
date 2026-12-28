@@ -137,7 +137,7 @@ def render(orders: pd.DataFrame, user: dict, key: str = "upd") -> None:
                     + (f" ({int(r['days'])} days)" if r["kind"] == "delay" else ""),
                     "By": r["by_user"], "What changed": r["summary"] or "", "Note": r["note"] or ""}
                     for r in reversed(rows)]), hide_index=True, width="stretch")
-                if st.button("Undo all updates (demo reset)", key=f"{key}_clear"):
+                if user["role"] == "factory_manager" and st.button("Undo all updates", key=f"{key}_clear"):
                     updates_4tu.clear()
                     st.rerun()
             else:

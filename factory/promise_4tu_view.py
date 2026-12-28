@@ -108,6 +108,16 @@ def render_what_if(spec: OrderSpec, baseline: SimResult) -> SimResult | None:
 
 # ------------------------------------------------------------------ open work orders (overview + project managers)
 PROJECT_MANAGERS = ("pm.arun", "pm.kavya")   # demo PM logins (portal.store.DEMO_USERS)
+NOBODY = "Not assigned"
+
+
+def project_managers() -> tuple[str, ...]:
+    """Who orders are shared between: the demo pair, or the project managers this factory has added."""
+    from costing import mode
+    if mode.DEMO:
+        return PROJECT_MANAGERS
+    from portal import store
+    return tuple(u["username"] for u in store.users(store.connect(), "project_manager")) or (NOBODY,)
 
 
 PM_OVERRIDES_KEY = "pm_part_overrides"   # rfq.settings: JSON {part type: PM username} set on Work Orders and Accounts
@@ -130,12 +140,20 @@ def set_pm_for_part(part: str, pm: str, by: str | None = None) -> None:
     settings.put(PM_OVERRIDES_KEY, json.dumps(o), by)
 
 
+def forget_pm(pm: str, by: str | None = None) -> None:
+    """A project manager's login was removed: their part types go back to the usual sharing."""
+    import json
+    from rfq import settings
+    settings.put(PM_OVERRIDES_KEY, json.dumps({k: v for k, v in pm_overrides().items() if v != pm}), by)
+
+
 def pm_of_part() -> dict[str, str]:
     """Work orders are assigned to project managers by part type (the log has no PM). Default: part types ranked
     by number of open orders, dealt out in turn; the factory manager can reassign a part type (pm_overrides)."""
     counts = pd.Series([j.part for j in p4.backlog()]).value_counts()
     parts = list(counts.index) + [p for p in p4.part_types() if p not in counts.index]
-    default = {part: PROJECT_MANAGERS[i % len(PROJECT_MANAGERS)] for i, part in enumerate(parts)}
+    pms = project_managers()
+    default = {part: pms[i % len(pms)] for i, part in enumerate(parts)}
     return {**default, **{k: v for k, v in pm_overrides().items() if k in default}}
 
 

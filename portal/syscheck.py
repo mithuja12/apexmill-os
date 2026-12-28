@@ -88,17 +88,17 @@ def gemini():
     from rfq import llm
     key = llm.api_key()
     if key is None:
-        return False, "No key: explanations and the agent's wording use templates (everything else works)."
+        return False, "Not connected, so explanations use standard wording. Everything else works."
     ok, msg = llm.check_key(key, llm.model_name())
     return ok, f"{llm.model_name()}: {msg}"
 
 
 CHECKS = [("Factory data file", data_file), ("Factory records", event_log),
           ("Bottleneck", process_mining), ("Delivery check", simulation),
-          ("Saved results", results_files), ("Find a fix", agent), ("Gemini", gemini)]
+          ("Saved results", results_files), ("Find a fix", agent), ("AI explanations", gemini)]
 
 
-OPTIONAL = {"Gemini"}   # the app works without it (templates)
+OPTIONAL = {"AI explanations"}   # the app works without it (templates)
 
 
 def run_all() -> list[tuple[str, bool, str]]:

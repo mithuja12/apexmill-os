@@ -1,4 +1,4 @@
-"""Gemini key and model set in the admin panel: stored in the DB, used by rfq.llm, env vars only a fallback."""
+"""The Gemini key and model come from the app's own setup (secrets.toml / environment), never from the DB or a page."""
 import pytest
 
 from rfq import llm, settings
@@ -13,33 +13,40 @@ def temp_db(tmp_path, monkeypatch):
 
 
 def test_no_key_means_demo_mode():
-    assert llm.api_key() is None and llm.key_source() is None and llm.demo_mode()
+    assert llm.api_key() is None and llm.demo_mode()
     assert llm.model_name() == llm.DEFAULT_MODEL
 
 
-def test_saved_key_is_used_and_overrides_env(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "env-key-value-123456")
-    assert llm.key_source() == "environment"
-    settings.put(settings.API_KEY, "panel-key-value-123456", "fm")
-    assert llm.api_key() == "panel-key-value-123456"
-    assert llm.key_source() == "admin panel" and not llm.demo_mode()
-    assert settings.info(settings.API_KEY)["updated_by"] == "fm"
-    settings.delete(settings.API_KEY)
-    assert llm.api_key() == "env-key-value-123456"
-
-
-def test_saved_model_is_used_for_every_call():
-    settings.put(settings.MODEL, "gemini-other", "fm")
+def test_key_and_model_come_from_the_app_setup(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", " app-key-value-123456 ")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-other")
+    assert llm.api_key() == "app-key-value-123456" and not llm.demo_mode()
     assert llm.model_name() == "gemini-other"
-    settings.put(settings.MODEL, "gemini-third", "fm")  # replace, not duplicate
-    assert llm.model_name() == "gemini-third"
 
 
-def test_mask_never_shows_the_whole_key():
-    key = "AQ.abcdefghijklmnopqrstuvwxyz0123456789"
-    shown = settings.mask(key)
-    assert key not in shown and len(shown) < 12
-    assert settings.mask("short") == "…" and settings.mask(None) == ""
+def test_a_key_left_in_the_db_is_ignored(monkeypatch):
+    settings.put("gemini_api_key", "old-panel-key-123456", "fm")
+    settings.put("gemini_model", "old-model", "fm")
+    assert llm.api_key() is None and llm.model_name() == llm.DEFAULT_MODEL
+    monkeypatch.setenv("GEMINI_API_KEY", "app-key-value-123456")
+    assert llm.api_key() == "app-key-value-123456"
+
+
+def test_settings_store_replaces_and_deletes():
+    settings.put("x", "1", "fm")
+    settings.put("x", "2", "fm")
+    assert settings.get("x") == "2"
+    settings.delete("x")
+    assert settings.get("x") is None
+
+
+def test_the_settings_page_never_asks_for_a_key():
+    src = open("portal/views/fm_settings.py", encoding="utf-8").read()
+    assert "text_input" not in src and "api_key" not in src
+
+
+def test_the_key_file_is_git_ignored():
+    assert ".streamlit/secrets.toml" in open(".gitignore", encoding="utf-8").read().splitlines()
 
 
 def test_settings_page_is_factory_manager_only():

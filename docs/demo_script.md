@@ -1,7 +1,7 @@
 # Demo script (about 5 minutes)
 
 Before: `streamlit run app.py`. The 4TU file must be in `data/external/Production_Data.csv` (see its README), and the
-Gemini key saved in Admin → Settings. Check the Process Map header says **225 real work orders**.
+Gemini key in `.streamlit/secrets.toml`. Check the Process Map header says **225 real work orders**.
 
 | Time | Screen (sidebar name) | Do | Say |
 |---|---|---|---|

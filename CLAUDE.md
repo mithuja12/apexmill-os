@@ -8,8 +8,8 @@ Python + Streamlit + Gemini + SimPy + PM4Py + Pandas + CSV. Demo data is simulat
   All numbers, predictions and probabilities come from Python, SimPy and PM4Py.
 - `contracts.py` and `factory.yaml` are shared. Change them only when both people agree; add fields, never rename or remove them.
 - Prioritise a working end-to-end demo. No new dependencies beyond `requirements.txt` without agreement. Don't rewrite working code.
-- Never commit `.env` or API keys. The Gemini key is set in the app (Admin → Settings, factory manager only)
-  and stored in the git-ignored DB `costing/db/apexmill.db` (`rfq/settings.py`); there is no `.env` file.
+- Never commit `.env`, `.streamlit/secrets.toml` or API keys. The Gemini key belongs to the app: `GEMINI_API_KEY` in the
+  git-ignored `.streamlit/secrets.toml` (copy `secrets.toml.example`), read at startup. No page asks for it.
 
 ## Branches
 - `main`: shared base; merge into it only through PRs.
@@ -79,7 +79,7 @@ Python + Streamlit + Gemini + SimPy + PM4Py + Pandas + CSV. Demo data is simulat
 ```
 pip install -r requirements.txt
 streamlit run app.py
-# sign in as the factory manager, open Admin → Settings, paste the Gemini API key and save
+# optional: copy .streamlit/secrets.toml.example to .streamlit/secrets.toml, add the Gemini key, then start the app
 ```
 
 ## Person A interfaces (use these, don't reimplement)
@@ -105,9 +105,9 @@ streamlit run app.py
 - Roles and routing live in `app.py` (`st.navigation`): only the factory manager sees Process Map, Promise Check,
   RFQ / Quote and Process and Optimisation. Demo logins are listed on the sign-in page.
 - Tests: `python -m pytest -q tests/`.
-- Gemini key and model: `rfq.settings` (`get`/`put`/`delete`, table `app_settings`). `rfq.llm.api_key()` and
-  `model_name()` read it on every call (OS env vars GEMINI_API_KEY / GEMINI_MODEL are only a fallback), so all
-  Gemini calls must go through `rfq.llm`. Page: `portal/views/fm_settings.py`.
+- Gemini key and model: `rfq.llm.api_key()` and `model_name()` read GEMINI_API_KEY / GEMINI_MODEL, which Streamlit loads
+  from `.streamlit/secrets.toml`; all Gemini calls must go through `rfq.llm`. `rfq.settings` (`get`/`put`/`delete`, table
+  `app_settings`) holds other app settings only. `portal/views/fm_settings.py` shows just the system check.
 - Roles (17–18 Dec): the customer dashboard and customer logins were removed (the 4TU log has no customer records).
   Project managers see "My Work Orders" (`portal/views/pm_projects.py`): the real 4TU work orders open on the cutoff
   day, assigned to PMs by part type (`factory.promise_4tu_view.pm_of_part`), with P(late) from `open_orders()`

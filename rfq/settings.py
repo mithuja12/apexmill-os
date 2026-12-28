@@ -1,9 +1,6 @@
-"""App settings kept in the local SQLite DB (Person A). Holds the Gemini API key and model the factory
-manager sets on the Settings page, so no .env file is needed.
+"""App settings kept in the local SQLite DB (Person A), e.g. which project manager has which part type.
 
-The DB file (costing/db/apexmill.db) is git-ignored, so the key never reaches the repo.
-Every Gemini call goes through rfq/llm.py, which reads the key from here on each call, so a key saved
-in the admin panel is used at once by every page and every model, with no restart.
+The Gemini API key is NOT stored here: it comes from .streamlit/secrets.toml (see rfq/llm.py).
 """
 from __future__ import annotations
 
@@ -15,9 +12,6 @@ from costing.catalog import DB_PATH as _DEFAULT_DB
 
 # Tests point this at a temporary file.
 DB_PATH: Path = _DEFAULT_DB
-
-API_KEY = "gemini_api_key"
-MODEL = "gemini_model"
 
 _SCHEMA = """CREATE TABLE IF NOT EXISTS app_settings (
     name TEXT PRIMARY KEY,
@@ -43,16 +37,6 @@ def get(name: str) -> str | None:
     return row[0] if row and row[0] else None
 
 
-def info(name: str) -> dict | None:
-    """When and by whom a setting was last changed (never returns the value)."""
-    con = _con()
-    try:
-        row = con.execute("SELECT updated_at, updated_by FROM app_settings WHERE name = ?", (name,)).fetchone()
-    finally:
-        con.close()
-    return {"updated_at": row[0], "updated_by": row[1]} if row else None
-
-
 def put(name: str, value: str, user: str | None = None) -> None:
     con = _con()
     try:
@@ -74,10 +58,3 @@ def delete(name: str) -> None:
         con.commit()
     finally:
         con.close()
-
-
-def mask(key: str | None) -> str:
-    """Show only enough of a key to recognise it."""
-    if not key:
-        return ""
-    return f"{key[:4]}…{key[-4:]}" if len(key) > 12 else "…"

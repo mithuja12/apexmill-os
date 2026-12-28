@@ -2,10 +2,9 @@
 
 - Uses `google-genai` (in requirements.txt). Falls back to the old `google-generativeai` only if that is
   the one installed.
-- The API key and model are set by the factory manager on the Settings page and stored in the local DB
-  (rfq/settings.py). They are read on every call, so one key serves every page and every model, and a
-  change applies at once. No .env file is used. An OS environment variable GEMINI_API_KEY / GEMINI_MODEL
-  is only a fallback when nothing is saved in the admin panel.
+- The API key belongs to the app, not to a user: GEMINI_API_KEY (and optionally GEMINI_MODEL) in the git-ignored
+  .streamlit/secrets.toml, which Streamlit loads into the environment at startup (see secrets.toml.example).
+  A real environment variable or a host's "Secrets" box works the same way.
 - If there is no API key, or DEMO_MODE=1, callers must use cached / template results instead.
 """
 from __future__ import annotations
@@ -14,31 +13,19 @@ import json
 import os
 import re
 
-from rfq import settings
-
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
 def model_name() -> str:
-    return settings.get(settings.MODEL) or os.getenv("GEMINI_MODEL") or DEFAULT_MODEL
+    return os.getenv("GEMINI_MODEL", "").strip() or DEFAULT_MODEL
 
 
 def api_key() -> str | None:
-    key = (settings.get(settings.API_KEY) or os.getenv("GEMINI_API_KEY", "")).strip()
-    return key or None
-
-
-def key_source() -> str | None:
-    """Where the key in use comes from: 'admin panel', 'environment' or None."""
-    if settings.get(settings.API_KEY):
-        return "admin panel"
-    if os.getenv("GEMINI_API_KEY", "").strip():
-        return "environment"
-    return None
+    return os.getenv("GEMINI_API_KEY", "").strip() or None
 
 
 def check_key(key: str, model: str) -> tuple[bool, str]:
-    """Make one tiny call with this key and model, before it is saved. Returns (ok, message)."""
+    """Make one tiny call with this key and model. Returns (ok, message)."""
     try:
         from google import genai
 
@@ -54,22 +41,6 @@ def check_key(key: str, model: str) -> tuple[bool, str]:
         if "503" in msg or "UNAVAILABLE" in msg:
             return False, "Gemini is overloaded right now (503). The key may be fine; try again in a minute."
         return False, msg[:300]
-
-
-def available_models(key: str) -> list[str]:
-    """Gemini models this key can use for generateContent (empty list if they can't be listed)."""
-    try:
-        from google import genai
-
-        client = genai.Client(api_key=key)
-        names = []
-        for m in client.models.list():
-            actions = getattr(m, "supported_actions", None) or []
-            if "generateContent" in actions and "gemini" in m.name:
-                names.append(m.name.removeprefix("models/"))
-        return sorted(set(names))
-    except Exception:
-        return []
 
 
 def demo_mode() -> bool:

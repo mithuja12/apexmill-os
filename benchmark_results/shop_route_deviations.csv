@@ -1,0 +1,4 @@
+planted_deviation,cases_in_log,flagged_by_alignments,rediscovered
+Rush orders skip Quality Inspection,16,Skipped Quality Inspection (16),True
+CNC Bending before Deburring,19,"Skipped CNC Bending (10), Unexpected CNC Bending (10), Skipped Deburring (9), Unexpected Deburring (9)",True
+Grinding and Polishing after Passivation,13,"Unexpected Grinding and Polishing (13), Skipped Grinding and Polishing (5)",True

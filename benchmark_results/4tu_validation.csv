@@ -1,0 +1,11 @@
+measure,first_pass,benchmark,verdict,note
+visits,2481,2462,corrected,follows from the activity abstraction (more same-activity rows merge)
+activities,30,27,corrected,"abstraction: SETUP reports belong to their step, spacing variants of one label merged"
+variants,198,196,corrected,follows from the activity abstraction
+top_variant_share,0.04,0.04,confirmed,
+dfg_edges,207,191,corrected,follows from the activity abstraction
+bottleneck,Lapping,Lapping,confirmed,
+bottleneck_wait_h,72,72.44916020671835,confirmed,
+grinding_rework_wait_h,115,115.44649122807017,confirmed,
+qty_rejected,593,593,confirmed,
+tm_qc_back_to_tm,190,190,confirmed,

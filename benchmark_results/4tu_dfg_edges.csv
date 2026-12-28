@@ -1,0 +1,192 @@
+from,to,count,back_edge,self_loop
+Turning & Milling,Turning & Milling Q.C.,299,False,False
+Turning & Milling Q.C.,Turning & Milling,190,True,False
+Final Inspection Q.C.,Packing,144,False,False
+Lapping,Round Grinding,133,False,False
+Packing,Final Inspection Q.C.,124,True,False
+Turning & Milling Q.C.,Laser Marking,101,False,False
+Round Grinding,Final Inspection Q.C.,96,False,False
+Laser Marking,Lapping,81,False,False
+Round Grinding,Lapping,52,True,False
+Lapping,Final Inspection Q.C.,38,False,False
+Final Inspection Q.C.,Round Grinding,35,True,False
+Flat Grinding,Lapping,35,False,False
+Laser Marking,Flat Grinding,34,True,False
+Lapping,Laser Marking,29,True,False
+Laser Marking,Final Inspection Q.C.,27,False,False
+Round Grinding,Packing,27,False,False
+Final Inspection Q.C.,Grinding Rework,23,True,False
+Round Grinding,Round Grinding Q.C.,23,False,False
+Turning & Milling,Laser Marking,23,False,False
+Turning & Milling Q.C.,Lapping,23,False,False
+Turning,Turning Q.C.,21,False,False
+Turning & Milling Q.C.,Flat Grinding,20,False,False
+Turning & Milling Q.C.,Round Grinding,19,False,False
+Grinding Rework,Final Inspection Q.C.,19,False,False
+Laser Marking,Round Grinding,17,False,False
+Laser Marking,Turning & Milling Q.C.,15,True,False
+Grinding Rework,Packing,15,False,False
+Turning Q.C.,Turning & Milling,15,True,False
+Lapping,Turning & Milling Q.C.,14,True,False
+Turning & Milling,Turning Q.C.,14,False,False
+Final Inspection Q.C.,Lapping,13,True,False
+Flat Grinding,Laser Marking,13,False,False
+Laser Marking,Packing,12,False,False
+Grinding Rework,Lapping,12,True,False
+Turning & Milling,Lapping,12,False,False
+Round Grinding,Laser Marking,12,True,False
+Final Inspection Q.C.,Laser Marking,12,True,False
+Final Inspection Q.C.,Turning & Milling Q.C.,11,True,False
+Flat Grinding,Final Inspection Q.C.,11,False,False
+Turning Q.C.,Laser Marking,11,False,False
+Round Grinding,Turning & Milling Q.C.,11,True,False
+Turning & Milling,Round Grinding,10,False,False
+Lapping,Flat Grinding,10,True,False
+Flat Grinding,Turning & Milling Q.C.,9,True,False
+Round Grinding,Turning & Milling,9,True,False
+Turn & Mill. & Screw Assem,Turning & Milling Q.C.,9,False,False
+Turning & Milling Q.C.,Final Inspection Q.C.,9,False,False
+Lapping,Turning & Milling,9,True,False
+Turning Q.C.,Turning,8,True,False
+Flat Grinding,Round Grinding,8,False,False
+Round Grinding Q.C.,Final Inspection Q.C.,7,False,False
+Round Grinding Q.C.,Round Grinding,7,True,False
+Packing,Lapping,7,True,False
+Laser Marking,Turning & Milling,7,True,False
+Lapping,Packing,7,False,False
+Final Inspection Q.C.,Turning & Milling,7,True,False
+Lapping,Grinding Rework,6,False,False
+Turning,Turning & Milling,6,False,False
+Turning & Milling Q.C.,Packing,6,False,False
+Packing,Grinding Rework,6,True,False
+Round Grinding,Grinding Rework,6,False,False
+Round Grinding Q.C.,Lapping,6,True,False
+Packing,Round Grinding,6,True,False
+Turning,Packing,6,False,False
+Turning & Milling,Final Inspection Q.C.,6,False,False
+Round Grinding Q.C.,Turning & Milling Q.C.,5,True,False
+Turning & Milling,Milling,5,False,False
+Laser Marking,Grinding Rework,5,False,False
+Turning Q.C.,Lapping,5,False,False
+Turning & Milling Q.C.,Turning,5,True,False
+Final Inspection Q.C.,Round Grinding Q.C.,4,True,False
+Packing,Turning & Milling,4,True,False
+Packing,Turning & Milling Q.C.,4,True,False
+Packing,Laser Marking,4,True,False
+Round Grinding Q.C.,Packing,4,False,False
+Round Grinding Q.C.,Laser Marking,4,True,False
+Turning & Milling Q.C.,Turn & Mill. & Screw Assem,4,True,False
+Turning & Milling,Flat Grinding,4,False,False
+Turning & Milling,Grinding Rework,4,False,False
+Round Grinding,Flat Grinding,4,True,False
+Flat Grinding,Packing,3,False,False
+Final Inspection Q.C.,Turning,3,True,False
+Deburring,Flat Grinding,3,True,False
+Grinding Rework,Laser Marking,3,True,False
+Deburring,Final Inspection Q.C.,3,False,False
+Turning & Milling Q.C.,Nitration Q.C.,3,False,False
+Turning & Milling Q.C.,Wire Cut,3,False,False
+Milling,Final Inspection Q.C.,3,False,False
+Turning & Milling,Packing,3,False,False
+Wire Cut,Turning Q.C.,3,True,False
+Turning Q.C.,Flat Grinding,3,False,False
+Packing,Turning Q.C.,3,True,False
+Nitration Q.C.,Laser Marking,3,False,False
+Milling,Turning & Milling Q.C.,3,True,False
+Final Inspection Q.C.,Flat Grinding,2,True,False
+Turning & Milling Q.C.,Grinding Rework,2,False,False
+Turning & Milling,Fix EDM,2,False,False
+Turning & Milling,Turning,2,True,False
+Turning,Lapping,2,False,False
+Setup,Turning & Milling,2,False,False
+Stress Relief,Turning & Milling,2,True,False
+Laser Marking,Round Grinding Q.C.,2,False,False
+Packing,Fix,2,True,False
+Packing,Round Grinding Q.C.,2,True,False
+Milling,Packing,2,False,False
+Laser Marking,Turning Q.C.,2,True,False
+Round Grinding Q.C.,Turning,2,True,False
+Turning,Final Inspection Q.C.,2,False,False
+Laser Marking,Deburring,2,False,False
+Grinding Rework,Round Grinding,2,True,False
+Laser Marking,Turn & Mill. & Screw Assem,2,True,False
+Lapping,Round Grinding Q.C.,2,False,False
+Grinding Rework,Turning & Milling Q.C.,2,True,False
+Fix EDM,Turning & Milling Q.C.,2,True,False
+Final Inspection Q.C.,Milling,1,True,False
+Fix,Grinding Rework,1,False,False
+Deburring,Round Grinding,1,True,False
+Final Inspection Q.C.,Deburring,1,True,False
+Change Version,Final Inspection Q.C.,1,False,False
+Final Inspection Q.C.,Wire Cut,1,True,False
+Fix,Final Inspection Q.C.,1,False,False
+Deburring,Turning,1,True,False
+Final Inspection Q.C.,Milling Q.C.,1,True,False
+Deburring,Grinding Rework,1,False,False
+Fix,Turning & Milling Q.C.,1,True,False
+Fix,Packing,1,False,False
+Fix EDM,Turning Q.C.,1,True,False
+Lapping,Wire Cut,1,True,False
+Lapping,Turning Rework,1,True,False
+Lapping,Turning,1,True,False
+Lapping,Turn & Mill. & Screw Assem,1,True,False
+Flat Grinding,Turn & Mill. & Screw Assem,1,True,False
+Grinding Rework,Fix,1,True,False
+Grinding Rework,Turning & Milling,1,True,False
+Lapping,Deburring,1,False,False
+Flat Grinding,Nitration Q.C.,1,True,False
+Flat Grinding,Turning & Milling,1,True,False
+Flat Grinding,Round Grinding Q.C.,1,False,False
+Final Inspection Q.C.,Turning Q.C.,1,True,False
+Fix EDM,Packing,1,False,False
+Round Grinding,Turning,1,True,False
+Rework Milling,Fix EDM,1,False,False
+Rework Milling,Turning & Milling Q.C.,1,False,False
+Milling,Round Grinding,1,False,False
+Milling,Turning & Milling,1,True,False
+Milling Q.C.,Milling,1,True,False
+Laser Marking,Wire Cut,1,True,False
+Laser Marking,Turning Rework,1,True,False
+Milling,Laser Marking,1,False,False
+Milling,Grinding Rework,1,False,False
+Round Grinding,Round Q.C.,1,False,False
+Packing,Turning,1,True,False
+Packing,Turn & Mill. & Screw Assem,1,True,False
+Round Grinding,Deburring,1,False,False
+Nitration Q.C.,Lapping,1,False,False
+Packing,Final Inspection - Weighting,1,True,False
+Packing,Flat Grinding,1,True,False
+Packing,Milling,1,True,False
+Packing,Round Q.C.,1,True,False
+Round Q.C.,Final Inspection Q.C.,1,False,False
+Round Q.C.,Packing,1,False,False
+Round Grinding Q.C.,Deburring,1,True,False
+Round Grinding Q.C.,Flat Grinding,1,True,False
+Turning & Milling,Round Grinding Q.C.,1,False,False
+Turning & Milling Q.C.,Fix,1,False,False
+Turning & Milling Q.C.,Deburring,1,False,False
+Turning & Milling,Stress Relief,1,False,False
+Turning,Deburring,1,False,False
+Stress Relief,Turning & Milling Q.C.,1,True,False
+Turn & Mill. & Screw Assem,Laser Marking,1,False,False
+Turn & Mill. & Screw Assem,Packing,1,False,False
+Turning,Turning & Milling Q.C.,1,False,False
+Turning & Milling,Setup,1,True,False
+Turning,Round Grinding,1,False,False
+Turning,Round Grinding Q.C.,1,False,False
+Turning & Milling Q.C.,Fix EDM,1,False,False
+Turning Q.C.,Deburring,1,False,False
+Turning & Milling Q.C.,Turning Q.C.,1,False,False
+Turning & Milling Q.C.,Stress Relief,1,False,False
+Turning & Milling Q.C.,Round Grinding Q.C.,1,False,False
+Turning & Milling Q.C.,Turning Rework,1,False,False
+Turning Q.C.,Turning & Milling Q.C.,1,True,False
+Turning Q.C.,Stress Relief,1,False,False
+Turning Q.C.,Wire Cut,1,False,False
+Turning Rework,Lapping,1,False,False
+Turning Rework,Turning & Milling Q.C.,1,True,False
+Turning Rework,Laser Marking,1,False,False
+Wire Cut,Lapping,1,False,False
+Wire Cut,Laser Marking,1,False,False
+Wire Cut,Round Grinding,1,False,False
+Wire Cut,Turning & Milling Q.C.,1,True,False

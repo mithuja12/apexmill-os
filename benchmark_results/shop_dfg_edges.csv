@@ -1,0 +1,26 @@
+from,to,count,back_edge,self_loop
+Grinding and Polishing,Passivation,350,False,False
+Passivation,Quality Inspection,326,False,False
+Material Procurement,Laser Cutting,300,False,False
+Quality Inspection,Packing and Shipping,284,False,False
+Laser Cutting,Deburring,281,False,False
+Deburring,CNC Bending,281,False,False
+TIG Welding,Grinding and Polishing,264,False,False
+Order Entry,Material Procurement,167,False,False
+Engineering Review,Material Procurement,133,False,False
+Order Entry,Engineering Review,133,False,False
+CNC Bending,TIG Welding,120,False,False
+CNC Bending,Hardware Insertion,98,False,False
+Hardware Insertion,TIG Welding,87,False,False
+CNC Bending,Grinding and Polishing,63,False,False
+Quality Inspection,TIG Welding,50,True,False
+Hardware Insertion,Grinding and Polishing,20,False,False
+CNC Bending,Deburring,19,True,False
+Laser Cutting,CNC Bending,19,False,False
+Passivation,Packing and Shipping,16,False,False
+Passivation,Grinding and Polishing,14,True,False
+Grinding and Polishing,Quality Inspection,14,False,False
+Deburring,Hardware Insertion,9,False,False
+Deburring,TIG Welding,7,False,False
+Quality Inspection,Passivation,6,True,False
+Deburring,Grinding and Polishing,3,False,False

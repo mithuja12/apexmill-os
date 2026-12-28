@@ -1,0 +1,7 @@
+streamlit
+pandas
+simpy
+pm4py
+pyyaml
+google-genai
+python-dotenv

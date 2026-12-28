@@ -1,0 +1,11 @@
+type,activity,cases,share
+Skipped (model move),Hardware Insertion,193,0.6433333333333333
+Skipped (model move),Engineering Review,167,0.5566666666666666
+Skipped (model move),TIG Welding,86,0.2866666666666667
+Unexpected (log move),Grinding and Polishing,47,0.15666666666666668
+Unexpected (log move),Passivation,40,0.13333333333333333
+Unexpected (log move),Quality Inspection,40,0.13333333333333333
+Unexpected (log move),TIG Welding,35,0.11666666666666667
+Skipped (model move),Quality Inspection,16,0.05333333333333334
+Unexpected (log move),Deburring,10,0.03333333333333333
+Skipped (model move),Deburring,10,0.03333333333333333

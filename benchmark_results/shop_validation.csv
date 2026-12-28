@@ -1,0 +1,5 @@
+planted_problem,evidence,rediscovered
+"Press-brake bottleneck (CNC Bending, 1 machine)",bottleneck = CNC Bending; avg wait 37.1 h; utilisation 87%,True
+Thin-sheet weld rework (QC sends thin parts back to TIG Welding),TIG rework share 19% (thin ≤1.5 mm 31% vs thick 5%); QC → TIG Welding loop 50×,True
+Slow outsourced passivation (vendor),"wait + work 30.5 h per visit, rank 2 of 12 stages; median stage 4.5 h",True
+Rush orders jump the press-brake queue,wait at CNC Bending rush 4.5 h vs normal 44.1 h; on time rush 40% vs normal 30%,True

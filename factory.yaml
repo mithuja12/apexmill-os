@@ -1,0 +1,55 @@
+# Shared factory definition: stainless steel sheet metal fabrication.
+# Read by Person B's SimPy model and Person A's costing.
+# Change only by agreement; add keys rather than renaming them.
+# Times are hours per job (one batch of the order's quantity).
+
+shift_hours_per_day: 16
+sim_start_date: "2026-09-01"
+
+stages:
+  - {name: Order Entry,            machines: 1, mean_h: 2,  std_h: 0.5, fail_rate: 0.00, rework_to: null,        cost_per_h: 40}
+  - {name: Engineering Review,     machines: 2, mean_h: 4,  std_h: 1.5, fail_rate: 0.00, rework_to: null,        cost_per_h: 75}   # DFM + flat pattern
+  - {name: Material Procurement,   machines: 3, mean_h: 24, std_h: 8,   fail_rate: 0.00, rework_to: null,        cost_per_h: 20}
+  - {name: Laser Cutting,          machines: 1, mean_h: 4,  std_h: 1.5, fail_rate: 0.00, rework_to: null,        cost_per_h: 120}
+  - {name: Deburring,              machines: 2, mean_h: 2,  std_h: 0.5, fail_rate: 0.00, rework_to: null,        cost_per_h: 45}
+  - {name: CNC Bending,            machines: 1, mean_h: 6,  std_h: 2,   fail_rate: 0.00, rework_to: null,        cost_per_h: 100}  # press brake
+  - {name: Hardware Insertion,     machines: 1, mean_h: 2,  std_h: 0.5, fail_rate: 0.00, rework_to: null,        cost_per_h: 50}   # PEM nuts/studs
+  - {name: TIG Welding,            machines: 2, mean_h: 8,  std_h: 3,   fail_rate: 0.00, rework_to: null,        cost_per_h: 90}
+  - {name: Grinding and Polishing, machines: 2, mean_h: 4,  std_h: 1.5, fail_rate: 0.00, rework_to: null,        cost_per_h: 60}
+  - {name: Passivation,            machines: 1, mean_h: 6,  std_h: 2,   fail_rate: 0.00, rework_to: null,        cost_per_h: 55}
+  - {name: Quality Inspection,     machines: 1, mean_h: 2,  std_h: 0.5, fail_rate: 0.08, rework_to: TIG Welding, cost_per_h: 65}
+  - {name: Packing and Shipping,   machines: 1, mean_h: 3,  std_h: 1,   fail_rate: 0.00, rework_to: null,        cost_per_h: 35}
+
+materials:                       # stainless steel only
+  SS 304: {cost_per_kg: 3.5, time_factor: 1.0}
+  SS 316: {cost_per_kg: 4.5, time_factor: 1.15}
+  SS 430: {cost_per_kg: 2.5, time_factor: 0.95}
+
+# The 4 planted problems the demo should uncover. Set enabled: false to simulate "fixing" one.
+planted_problems:
+  press_brake_bottleneck:
+    enabled: true
+    description: Only one press brake; every part needs bending.
+    stage: CNC Bending
+  thin_sheet_weld_rework:
+    enabled: true
+    description: Thin sheets (<= 1.5 mm) distort during TIG welding and fail inspection.
+    stage: Quality Inspection
+    max_thickness_mm: 1.5
+    fail_rate: 0.30
+  slow_outsourced_passivation:
+    enabled: true
+    description: Outsourced passivation vendor has long, unpredictable turnaround.
+    stage: Passivation
+    extra_mean_h: 24
+    extra_std_h: 16
+  rush_orders_jump_queue:
+    enabled: true
+    description: Rush orders get priority and push normal orders late.
+    rush_share: 0.15
+
+improvements:                    # the 3 demo scenarios (+ rush cap as a bonus)
+  add_press_brake:             {stage: CNC Bending, machines_delta: 1, fixes: press_brake_bottleneck}
+  weld_fixture_thin_sheet:     {fixes: thin_sheet_weld_rework}
+  in_house_passivation:        {fixes: slow_outsourced_passivation}
+  cap_rush_orders:             {fixes: rush_orders_jump_queue}

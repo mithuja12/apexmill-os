@@ -1,0 +1,4 @@
+min_visits,bottleneck,ranking_top3,avg_wait_h
+10,Lapping,Lapping > Turn & Mill. & Screw Assem > Laser Marking,72.44916020671835
+30,Lapping,Lapping > Laser Marking > Packing,72.44916020671835
+50,Lapping,Lapping > Laser Marking > Packing,72.44916020671835

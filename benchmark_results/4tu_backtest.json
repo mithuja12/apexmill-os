@@ -1,0 +1,18 @@
+{
+  "orders": 67,
+  "fully_observed": 45,
+  "maybe_unfinished": 22,
+  "usual_late": 7,
+  "apexmill_late": 3,
+  "usual_late_observed": 5,
+  "apexmill_late_observed": 1,
+  "usual_kept_rate_observed": 0.889,
+  "apexmill_kept_rate_observed": 0.978,
+  "median_extra_days_quoted": 9.2,
+  "static_p85_late": 3,
+  "static_p85_late_observed": 1,
+  "static_p85_median_extra_days": 6.4,
+  "confidence": 0.85,
+  "runs_per_order": 60,
+  "delay_factor": 1.0
+}

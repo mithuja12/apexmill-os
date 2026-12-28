@@ -1,0 +1,3 @@
+window,cases,bottleneck,ranking_top3,avg_wait_h
+first half,153,CNC Bending,CNC Bending > Laser Cutting > TIG Welding,26.9917211328976
+second half,147,CNC Bending,CNC Bending > Laser Cutting > TIG Welding,47.65759637188208

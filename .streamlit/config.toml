@@ -1,0 +1,30 @@
+[theme]
+# "Precision industrial light": cool off-white canvas, white cards with thin slate borders, deep slate sidebar,
+# cobalt for actions. Bright colours are kept for status only: amber = bottleneck/warning, crimson = late/rework,
+# emerald = on time. Always light (factory offices are bright; dark mode washes out and prints badly).
+base = "light"
+primaryColor = "#1D4ED8"
+backgroundColor = "#F4F6F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+borderColor = "#CBD5E1"
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
+headingFont = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap, monospace"
+baseRadius = "6px"
+metricValueFontWeight = 600
+metricValueFontSize = "1.75rem"
+showSidebarBorder = false
+# Charts: cobalt first, then amber, slate, emerald, crimson.
+chartCategoricalColors = ["#1D4ED8", "#D97706", "#64748B", "#15803D", "#DC2626", "#0EA5E9", "#92400E", "#334155",
+                          "#7C3AED", "#BE185D"]
+
+[theme.sidebar]
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#E2E8F0"
+primaryColor = "#60A5FA"
+borderColor = "#334155"
+
+[client]
+toolbarMode = "minimal"

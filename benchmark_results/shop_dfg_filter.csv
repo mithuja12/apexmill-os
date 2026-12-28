@@ -1,0 +1,5 @@
+min_count,edges,edges_removed,observations_covered
+1,25,0,1.0
+3,25,0,1.0
+5,24,1,0.9990208877284595
+10,21,4,0.9918407310704961

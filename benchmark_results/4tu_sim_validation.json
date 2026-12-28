@@ -1,0 +1,9 @@
+{
+  "delay_factor": 1.0,
+  "test_cases": 67,
+  "mape_test": 0.94,
+  "median_log_err_test": 0.595,
+  "real_median_h": 138.0,
+  "sim_median_h": 155.7,
+  "spearman_rank": 0.728
+}

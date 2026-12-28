@@ -1,0 +1,11 @@
+rank,variant,cases,avg_duration_h,share,steps
+1,Turning & Milling,9,45.803703703703704,0.04,1
+2,Turning & Milling → Turning & Milling Q.C.,5,58.04333333333334,0.022222222222222223,2
+3,Packing → Final Inspection Q.C.,4,10.745833333333334,0.017777777777777778,2
+4,Turning & Milling → Turning & Milling Q.C. → Laser Marking,3,38.36666666666667,0.013333333333333334,3
+5,Turning & Milling Q.C.,3,83.90555555555555,0.013333333333333334,1
+6,Round Grinding Q.C.,2,0.7666666666666667,0.008888888888888889,1
+7,Round Grinding → Final Inspection Q.C. → Packing,2,54.5,0.008888888888888889,3
+8,Turning & Milling → Turning & Milling Q.C. → Turning & Milling → Turning & Milling Q.C.,2,103.05000000000001,0.008888888888888889,4
+9,Turning & Milling → Turning & Milling Q.C. → Turning & Milling,2,106.49166666666666,0.008888888888888889,3
+10,Turning & Milling → Turning & Milling Q.C. → Turning & Milling → Turning & Milling Q.C. → Laser Marking → Lapping → Final Inspection Q.C. → Packing,2,129.8,0.008888888888888889,8

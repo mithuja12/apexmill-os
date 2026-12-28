@@ -1,0 +1,4 @@
+min_visits,bottleneck,ranking_top3,avg_wait_h
+10,CNC Bending,CNC Bending > Laser Cutting > TIG Welding,37.118
+30,CNC Bending,CNC Bending > Laser Cutting > TIG Welding,37.118
+50,CNC Bending,CNC Bending > Laser Cutting > TIG Welding,37.118

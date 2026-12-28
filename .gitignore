@@ -1,0 +1,15 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+.ipynb_checkpoints/
+.DS_Store
+
+# 4TU real-world log (4TU General Terms of Use): download it yourself, see data/external/README.md
+data/external/*
+!data/external/README.md
+
+# alignment results kept on disk by process_mining/lab.py
+.cache/

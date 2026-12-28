@@ -1,0 +1,120 @@
+{
+  "shop": {
+    "log": "Simulated SS sheet-metal shop",
+    "time_basis": "working hours (16 h/day)",
+    "preprocessing": {
+      "raw_rows": 3364,
+      "cases": 300,
+      "activities": 12,
+      "resources": 16,
+      "visits": 3364,
+      "visits_after_cleanup": 3364,
+      "period": "01 Sep 2026 \u2013 30 Jan 2027"
+    },
+    "cases": 300,
+    "visits": 3364,
+    "activities": 12,
+    "variants": 48,
+    "top_variant_share": 0.16666666666666666,
+    "dfg_edges": 25,
+    "back_edges": 4,
+    "bottleneck": "CNC Bending",
+    "bottleneck_ranking": [
+      "CNC Bending",
+      "Laser Cutting",
+      "TIG Welding",
+      "Packing and Shipping",
+      "Quality Inspection"
+    ],
+    "chosen_model": {
+      "algorithm": "Inductive Miner (IMf)",
+      "parameter": "noise_threshold=0.2",
+      "fitness": 0.9817409766454352,
+      "precision": 0.9423772060386987,
+      "f1": 0.961656437687441,
+      "simplicity": 0.8,
+      "generalization": 0.8784753528469305,
+      "sound": true
+    },
+    "reference": "designed route (strict sequence)",
+    "conformance": {
+      "cases": 300,
+      "aligned_cases": 300,
+      "not_aligned_timeout": 0,
+      "longest_not_aligned_trace": 0,
+      "avg_trace_fitness": 0.899543444337199,
+      "fully_fitting_share": 0.09666666666666666,
+      "deviating_cases": 271,
+      "token_replay_log_fitness": 0.8676310043668123
+    },
+    "runtime_s": 16.2
+  },
+  "4tu": {
+    "log": "4TU production log (real)",
+    "time_basis": "clock hours",
+    "preprocessing": {
+      "raw_rows": 4543,
+      "raw_cases": 225,
+      "raw_activities": 55,
+      "resources": 31,
+      "workers": 49,
+      "activities": 27,
+      "end_before_start_rows": 0,
+      "visits": 2462,
+      "rows_merged": 2081,
+      "boundary_cases_start": 22,
+      "boundary_cases_end": 35,
+      "boundary_dropped": false,
+      "overlapping_visits": 549,
+      "cases": 225,
+      "visits_after_cleanup": 2462,
+      "period": "02 Jan 2012 \u2013 31 Mar 2012"
+    },
+    "cases": 225,
+    "visits": 2462,
+    "activities": 27,
+    "variants": 196,
+    "top_variant_share": 0.04,
+    "dfg_edges": 191,
+    "back_edges": 90,
+    "bottleneck": "Lapping",
+    "bottleneck_ranking": [
+      "Lapping",
+      "Laser Marking",
+      "Packing",
+      "Final Inspection Q.C.",
+      "Turning"
+    ],
+    "chosen_model": {
+      "algorithm": "Inductive Miner (IMf)",
+      "parameter": "noise_threshold=0.3",
+      "fitness": 0.8926688932562227,
+      "precision": 0.5040490604607281,
+      "f1": 0.6442945989931773,
+      "simplicity": 0.6000000000000001,
+      "generalization": 0.7524845039765407,
+      "sound": true
+    },
+    "reference": "chosen model (Inductive Miner (IMf), noise_threshold=0.3)",
+    "conformance": {
+      "cases": 225,
+      "aligned_cases": 199,
+      "not_aligned_timeout": 26,
+      "longest_not_aligned_trace": 96,
+      "avg_trace_fitness": 0.7997882999590098,
+      "fully_fitting_share": 0.27638190954773867,
+      "deviating_cases": 144,
+      "token_replay_log_fitness": 0.8928007303398523
+    },
+    "runtime_s": 272.9
+  },
+  "4tu_boundary": {
+    "cases": 170,
+    "bottleneck": "Lapping",
+    "ranking": [
+      "Lapping",
+      "Packing",
+      "Laser Marking"
+    ]
+  }
+}

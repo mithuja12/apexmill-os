@@ -45,17 +45,19 @@ def test_agent_without_gemini_tries_every_action(monkeypatch):
     assert out["results"][0]["days_sooner"] >= out["results"][-1]["days_sooner"] or out["results"][-1]["hurts"]
 
 
-def test_agent_drops_actions_not_on_the_menu(monkeypatch):
+def test_agent_drops_off_menu_actions_and_always_tests_every_single_action(monkeypatch):
     from rfq import agent, llm
     monkeypatch.setattr(llm, "demo_mode", lambda: False)
-    replies = iter([{"proposals": [{"actions": ["faster_rework", "teleport"], "why": "rework ahead"},
+    replies = iter([{"proposals": [{"actions": ["prioritise", "teleport"], "why": "go first"},
                                    {"actions": ["hire_100_people"], "why": "x"}]},
                     {"proposals": []}])
     monkeypatch.setattr(llm, "generate_json", lambda prompt, *a, **k: next(replies))
     monkeypatch.setattr(llm, "generate_text", lambda prompt: "Speed up rework.")
     out = agent.find_fix(_order_with_rework())
     assert out["source"] == "gemini"
-    assert [r["actions"] for r in out["results"]] == [("faster_rework",)]
+    tested = [r["actions"] for r in out["results"]]
+    assert sorted(tested) == sorted((a,) for a in fx.actions())   # nothing off the menu, nothing missed or repeated
+    assert out["results"] == fx.rank(out["results"])
     assert out["recommendation"] == "Speed up rework."
 
 

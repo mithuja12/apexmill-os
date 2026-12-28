@@ -3,7 +3,8 @@
 Loop for one at-risk work order:
 1. facts      Python gathers the order's facts (route left, rework ahead, bottleneck on route, late risk).
 2. propose    Gemini picks up to 3 fixes from the FIXED menu (factory.fixes_4tu.actions), with a reason each.
-              Anything not on the menu is dropped. No Gemini key or a bad reply: every single action is tried.
+              Anything not on the menu is dropped. Every single action is always tested as well, so the best one
+              is never missed because the AI did not pick it.
 3. test       factory.fixes_4tu.evaluate runs each in the discovered 4TU simulation (paired runs) and measures
               days sooner, chance of meeting the due date, safe date and side effects on other orders.
 4. refine     If no fix saves a meaningful amount, or Gemini sees a better pairing, one combination is
@@ -132,7 +133,9 @@ def find_fix(order_id: str) -> dict:
     trace.append(("AI proposed: " if source == "gemini" else "No AI available, so every action was tried: ")
                  + "; ".join(f"{' + '.join(fx.actions()[a]['label'] for a in p['actions'])}"
                              + (f" ({p['why']})" if source == "gemini" and p["why"] else "") for p in proposals))
-    results = [fx.evaluate(order_id, p["actions"]) for p in proposals]
+    asked = {p["actions"] for p in proposals}
+    tests = [p["actions"] for p in proposals] + [(a,) for a in fx.actions() if (a,) not in asked]
+    results = [fx.evaluate(order_id, acts) for acts in tests]
     trace.append(f"Tested {len(results)} fix(es) on the factory model.")
     extra = _refine(facts, results, source)
     if extra:

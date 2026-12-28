@@ -120,7 +120,7 @@ streamlit run app.py
   Gemini proposes fixes ONLY from `factory.fixes_4tu.actions()` (prioritise, faster rework, +1 machine at the 1st/2nd
   bottleneck); `fixes_4tu.evaluate()` tests each with paired runs (one random stream per order, `_simulate_crn`, so
   differences are the action, not noise; `promise_4tu.simulate` is unchanged); `rank()` = no side effects first,
-  then days saved, then cheaper kind; Gemini words the recommendation from those numbers (template without a key).
+  then days saved, then cheaper kind; every single action is always tested, whatever Gemini proposes; Gemini words the recommendation from those numbers (template without a key).
   Tests: `tests/test_agent.py`.
 - 18 Dec evening, Person A: **today = 1 Apr 2012** (`promise_4tu.TODAY`, the day after the log ends). The open orders
   (`open_ids()`: active in the last week, not ended at Final Inspection/Packing; 33 real orders) are a real forecast;

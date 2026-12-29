@@ -116,16 +116,15 @@ python -m venv .venv
 Copy-Item .streamlit\secrets.toml.example .streamlit\secrets.toml
 ```
 
-1. Download the dataset and save it as `data/external/Production_Data.csv`. The steps are in
-   [data/external/README.md](data/external/README.md).
-2. In `.streamlit/secrets.toml`, remove the `#` in front of `DEMO_LOGINS = "on"`. A Gemini key is optional.
-3. Start the app, open http://localhost:8501 and choose a demo account:
+1. In `.streamlit/secrets.toml`, remove the `#` in front of `DEMO_LOGINS = "on"`. A Gemini key is optional.
+2. Start the app, open http://localhost:8501 and choose a demo account. The first start downloads the dataset from
+   4TU.ResearchData (1.4 MB). If that fails, see [data/external/README.md](data/external/README.md).
 
 ```powershell
 .venv\Scripts\python -m streamlit run app.py
 ```
 
-To run the tests:
+To run the tests (start the app once first, so the dataset is there):
 
 ```powershell
 .venv\Scripts\python -m pip install pytest
@@ -157,4 +156,5 @@ To check that the data, forecasts and AI connection all work:
 Levy, D. (2014). *Production Analysis with Process Mining Technology* (dataset). 4TU.ResearchData.
 [doi.org/10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399](https://doi.org/10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399)
 
-The dataset is not included here. Download it from the source, under its terms of use.
+The dataset is not included here. The demo downloads it from the source. Its
+[terms of use](https://doi.org/10.4121/resource:terms_of_use) require credit to the author and allow non-commercial use only.

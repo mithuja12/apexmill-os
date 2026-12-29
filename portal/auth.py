@@ -171,14 +171,17 @@ def login_page() -> None:
             return
         st.markdown('<div class="am-demo">Accounts are created by the factory manager. To look around, use a demo '
                     'account below.</div>', unsafe_allow_html=True)
-        demo = {u: p for u, p, *_ in store.DEMO_USERS}
         for u, icon, label in _QUICK:
             if st.button(label, icon=icon, key=f"quick_{u}", width="stretch"):
-                _sign_in(u, demo[u])
+                remember(store.user(get_con(), u))      # no password: these are public, and must work even if locked
+                st.rerun()
         with st.expander("All demo accounts"):
             st.markdown(
                 "| Role | Username | Password |\n|---|---|---|\n"
                 + "\n".join(f"| {store.ROLES[r]} | `{u}` | `{p}` |" for u, p, _, r, _ in store.DEMO_USERS))
+        st.caption("Demo data: Levy, D. (2014), Production Analysis with Process Mining Technology, 4TU.ResearchData, "
+                   "[doi.org/10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399]"
+                   "(https://doi.org/10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399). Non-commercial use only.")
 
 
 def sidebar(user: dict) -> None:

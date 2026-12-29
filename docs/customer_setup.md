@@ -3,7 +3,8 @@
 One copy per factory: its own folder or server, its own database, its own logins.
 
 > **Not ready for a real customer yet.** The app still shows the 2012 sample records, with "today" fixed at 1 April 2012.
-> Data upload comes next. Use these steps to try the logins.
+> Data upload comes next. The sample data may not be used
+> commercially (4TU terms of use), so a paid copy must run on the factory's own records. Use these steps to try the logins.
 
 ## First start
 

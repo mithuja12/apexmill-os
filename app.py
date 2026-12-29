@@ -8,10 +8,19 @@ Pages a role cannot see are not registered for it, so they cannot be opened by U
 """
 import streamlit as st
 
-from portal import auth, ui
+st.secrets.load_if_toml_exists()      # a host's secrets become settings before costing.mode reads them
+
+from costing import mode  # noqa: E402
+from portal import auth, ui  # noqa: E402
 
 st.set_page_config(page_title="ApexMill OS", page_icon="⚙️", layout="wide")
 ui.inject_css()
+
+if mode.DEMO:
+    from process_mining import get_data
+    if not get_data.FOURTU_CSV.exists():      # first start of an online demo
+        with st.spinner("Getting the factory data ready..."):
+            get_data.fetch()
 
 user = auth.current_user()
 if user is None:

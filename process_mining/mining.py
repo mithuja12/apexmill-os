@@ -1,4 +1,4 @@
-"""Process Mining Lab engine (Person B): discovery, conformance, performance, resources, root cause.
+"""Process Mining Lab engine: discovery, conformance, performance, resources, root cause.
 
 Everything here is plain Python/PM4Py/pandas with no Streamlit, so it can be tested and reused.
 All durations are WORKING hours (factory.yaml shift_hours_per_day), like the rest of the app.

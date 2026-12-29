@@ -1,4 +1,4 @@
-"""Action agent "Find a fix" (Person A): Gemini proposes, the simulation tests, a fixed rule ranks.
+"""Action agent "Find a fix": Gemini proposes, the simulation tests, a fixed rule ranks.
 
 Loop for one at-risk work order:
 1. facts      Python gathers the order's facts (route left, rework ahead, bottleneck on route, late risk).

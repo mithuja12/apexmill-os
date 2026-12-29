@@ -1,4 +1,4 @@
-"""Process-mining benchmark (Person B): the same pipeline on two logs.
+"""Process-mining benchmark: the same pipeline on two logs.
 
 - INTERNAL validation: our simulated stainless sheet-metal shop (data/event_log.csv), where we know which
   problems we planted, so we can check that process mining finds them again.
@@ -520,7 +520,7 @@ def shop_route_deviations(ev: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-FIRST_PASS_4TU = {   # Person A's quick first pass, to verify or correct
+FIRST_PASS_4TU = {   # an earlier quick pass over the log, to verify or correct
     "visits": 2481, "activities": 30, "variants": 198, "top_variant_share": 0.04, "dfg_edges": 207,
     "bottleneck": "Lapping", "bottleneck_wait_h": 72, "grinding_rework_wait_h": 115, "qty_rejected": 593,
     "tm_qc_back_to_tm": 190,
@@ -528,7 +528,7 @@ FIRST_PASS_4TU = {   # Person A's quick first pass, to verify or correct
 
 
 def validate_4tu(ev: pd.DataFrame, stats: pd.DataFrame, edges: pd.DataFrame, var_all: pd.DataFrame) -> pd.DataFrame:
-    """EXTERNAL validation: our numbers next to Person A's first pass."""
+    """EXTERNAL validation: our numbers next to the earlier first pass."""
     bn = bottleneck(stats)
     gr = stats["avg_wait_h"].get("Grinding Rework")
     back = edges[(edges["from"] == "Turning & Milling Q.C.") & (edges["to"] == "Turning & Milling")]["count"].sum()

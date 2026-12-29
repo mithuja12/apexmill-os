@@ -1,6 +1,6 @@
 """Write the simulation model discovered from the 4TU log to factory_4tu.yaml, its validation to
 benchmark_results/4tu_sim_validation.csv|json + 4tu_sim_calibration.csv, and the "What changed" note and the
-"Simulation validation" section into benchmark_results/BENCHMARK.md (Person B).
+"Simulation validation" section into benchmark_results/BENCHMARK.md.
 
 process_mining.benchmark.run_benchmark() calls main() after it rewrites BENCHMARK.md, so the section survives
 every re-run. The section sits between marker comments and is replaced (never duplicated) each time.

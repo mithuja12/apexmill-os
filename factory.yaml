@@ -1,6 +1,6 @@
 # Shared factory definition: stainless steel sheet metal fabrication.
-# Read by Person B's SimPy model and Person A's costing.
-# Change only by agreement; add keys rather than renaming them.
+# Read by the SimPy model and the costing code.
+# Add keys rather than renaming them.
 # Times are hours per job (one batch of the order's quantity).
 
 shift_hours_per_day: 16

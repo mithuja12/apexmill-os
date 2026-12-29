@@ -1,6 +1,6 @@
-"""Person A's slots on the shared Promise Check page: the decision card and the explanation.
+"""Two parts of the Can we deliver? page: the decision card and the explanation.
 
-The decision is a fixed rule on Person B's simulation numbers; Gemini only words the facts.
+The decision is a fixed rule on the simulation's numbers; Gemini only words the facts.
 """
 from __future__ import annotations
 

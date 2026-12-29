@@ -1,7 +1,7 @@
 """Can we deliver? (Promise Check, shared page).
 
-Person B: the factory model and its results (factory/promise_4tu.py, factory/promise_4tu_view.py).
-Person A: the page order, the Accept / Renegotiate / Reject card and the explanation (rfq/promise_slots.py).
+The factory model and its results: factory/promise_4tu.py, factory/promise_4tu_view.py.
+The Accept / Renegotiate / Reject card and the explanation: rfq/promise_slots.py.
 Decision first, in plain words.
 """
 import sys

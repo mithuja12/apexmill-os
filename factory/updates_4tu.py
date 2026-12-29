@@ -1,4 +1,4 @@
-"""Updates to open 4TU work orders, entered in the app by a project manager or the factory manager (Person A).
+"""Updates to open 4TU work orders, entered in the app by a project manager or the factory manager.
 
 The original log (data/external/Production_Data.csv) is never changed. Updates are kept in the portal database
 (table order_updates_4tu) and applied on top of the open orders in factory.promise_4tu.backlog():

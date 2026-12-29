@@ -1,4 +1,4 @@
-"""Generate the simulated factory history (Person B).
+"""Generate the simulated factory history.
 
     python data/generate_history.py            # 300 orders, seed 2026
 

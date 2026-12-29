@@ -1,4 +1,4 @@
-"""What would fixing each planted problem have done to the past 300 orders? (Person B)
+"""What would fixing each planted problem have done to the past 300 orders?
 
 Replays the exact same order history (same orders, same seeds) through the factory with
 each improvement from factory.yaml, so the only difference is the fix itself.

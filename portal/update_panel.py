@@ -1,4 +1,4 @@
-"""'Update a work order' panel (Person A): a project manager or the factory manager enters what happened on the
+"""'Update a work order' panel: a project manager or the factory manager enters what happened on the
 shop floor; every forecast recomputes, and a short 'what changed' summary is written from the before/after
 numbers (Gemini words it when a key is set, else a template; numbers always come from the simulation).
 Used on My Work Orders (project managers) and Work orders (factory manager)."""

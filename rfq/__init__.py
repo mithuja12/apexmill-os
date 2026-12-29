@@ -1,1 +1,1 @@
-"""rfq package (see CLAUDE.md for ownership)."""
+"""rfq package (see CLAUDE.md)."""

@@ -1,1 +1,1 @@
-"""costing package (see CLAUDE.md for ownership)."""
+"""costing package (see CLAUDE.md)."""

@@ -1,4 +1,4 @@
-"""Similar past jobs from Person B's data/orders.csv (Person A). Deterministic pandas; no AI."""
+"""Similar past jobs from data/orders.csv. Deterministic pandas; no AI."""
 from __future__ import annotations
 
 import math

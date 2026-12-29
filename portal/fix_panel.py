@@ -1,4 +1,4 @@
-"""Overview "Help a late order" for the action agent "Find a fix" (Person A). Numbers: factory.fixes_4tu; words: rfq.agent.
+"""Overview "Help a late order" for the action agent "Find a fix". Numbers: factory.fixes_4tu; words: rfq.agent.
 
 Layout (18 Dec design): which order, the evidence (all from the log and the simulation), then the tested fixes as
 cards, best first. The full table sits in an expander."""

@@ -40,7 +40,7 @@ def test_every_algorithm_discovers_a_scored_petri_net(log, algo):
 
 def test_algorithms_show_the_fitness_precision_trade_off(log):
     comp = m.compare_algorithms(log[0])
-    assert "ILP Miner" not in comp.index                       # ILP dropped by team decision (not benchmarked)
+    assert "ILP Miner" not in comp.index                       # ILP is not benchmarked
     assert comp.loc["Inductive Miner (IMf)", "f1"] > comp.loc["Alpha Miner", "f1"]
 
 

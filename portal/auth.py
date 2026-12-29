@@ -1,4 +1,4 @@
-"""Login, logout and role checks for the Streamlit app (Person A)."""
+"""Login, logout and role checks for the Streamlit app."""
 from __future__ import annotations
 
 import base64

@@ -1,5 +1,5 @@
-"""Factory manager: process mining, optimisation and recommendations in one place (Person A's page,
-built on Person B's process_mining.analysis and factory.promise). Every number comes from PM4Py / SimPy;
+"""Factory manager: process mining, optimisation and recommendations in one place (built on
+process_mining.analysis and factory.promise). Every number comes from PM4Py / SimPy;
 the recommendation text is assembled in Python from those numbers."""
 from datetime import date
 
@@ -17,9 +17,9 @@ try:
     from factory import promise
     from factory.sim import load_config
     from process_mining import analysis as pm
-except ImportError as exc:  # Person B's modules not merged yet
+except ImportError as exc:  # simulation modules missing
     ui.header("Process and Optimisation", "What-if improvements tested in simulation, and recommendations built from the process-mining results.", "Factory manager")
-    st.info(f"Needs Person B's simulation and process-mining modules ({exc}).")
+    st.info(f"Needs the simulation and process-mining modules ({exc}).")
     st.stop()
 
 ui.header("Process and Optimisation", "What-if improvements tested in simulation, and recommendations built from the process-mining results.", "Factory manager")

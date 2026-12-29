@@ -1,4 +1,4 @@
-"""Read-only access to the shared factory.yaml (Person A's modules use this; never writes the file)."""
+"""Read-only access to the shared factory.yaml (never writes the file)."""
 from __future__ import annotations
 
 from functools import lru_cache

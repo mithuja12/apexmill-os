@@ -1,1 +1,1 @@
-"""process_mining package (see CLAUDE.md for ownership)."""
+"""process_mining package (see CLAUDE.md)."""

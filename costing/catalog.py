@@ -1,4 +1,4 @@
-"""Company product catalogue + automatic pricing on SQLite (Person A).
+"""Company product catalogue + automatic pricing on SQLite.
 
 Stainless steel sheet metal only. Tables:
   materials  - SS grades: density, price per kg, scrap allowance

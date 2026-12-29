@@ -1,4 +1,4 @@
-"""Backtest (Person A): would ApexMill OS have kept more delivery promises in the real 4TU factory?
+"""Backtest: would ApexMill OS have kept more delivery promises in the real 4TU factory?
 
 For every work order released after the cutoff (March 2012, never used to calibrate the simulation):
 - the USUAL promise = release + P75 historical lead time of the part type (the due-date rule, history only);

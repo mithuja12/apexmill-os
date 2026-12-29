@@ -1,4 +1,4 @@
-"""Test fixes for an at-risk work order on the discovered 4TU factory (Person A; uses Person B's simulation).
+"""Test fixes for an at-risk work order on the discovered 4TU factory (factory/promise_4tu.py).
 
 Every number here comes from factory.promise_4tu.simulate. The action agent (rfq/agent.py) may only pick
 actions from ACTIONS; this module runs them and measures, for the chosen order and for everyone else:

@@ -85,4 +85,4 @@ Ballnut +48%. Good enough to rank risk and compare options, so Promise Check rep
 - No planned routing, so conformance measures how regular the shop is, not compliance with an SOP.
 - 26 long orders are left out of the alignment results (time limit).
 - Small part types (Piston, Spring, Spur Gear) have few orders and large simulation errors.
-- ILP Miner was not benchmarked (team decision) and is not offered in the app.
+- ILP Miner was not benchmarked and is not offered in the app.

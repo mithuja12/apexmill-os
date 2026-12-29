@@ -1,7 +1,7 @@
-"""Shared data contracts between Person A (RFQ / costing) and Person B (simulation / process mining).
+"""Shared data contracts between the order side (rfq/, costing/) and the factory side (factory/, process_mining/).
 
 Rules:
-- Change this file only by agreement between both people.
+- Many modules depend on this file, so change it with care.
 - Only ADD fields (with defaults). Never rename or remove a field.
 - Gemini fills OrderSpec (extraction) and words LateOrderFacts (explanation).
   Every number here comes from Python / SimPy / PM4Py, never from Gemini.
@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 
-# Column names of the CSV files Person B generates in data/.
+# Column names of the CSV files that data/generate_history.py writes.
 ORDERS_CSV = "data/orders.csv"
 EVENT_LOG_CSV = "data/event_log.csv"
 
@@ -33,7 +33,7 @@ EVENT_LOG_COLUMNS = [
 
 @dataclass
 class OrderSpec:
-    """A new order request. Produced by Person A (RFQ form / Gemini extraction), consumed by Person B."""
+    """A new order request. Filled in on the order form, read by the simulation."""
     part_name: str
     material: str                     # a key of factory.yaml materials, e.g. "SS 304", "SS 316", "SS 430"
     quantity: int
@@ -59,7 +59,7 @@ class DelayedOrder:
 
 @dataclass
 class SimResult:
-    """Output of Person B's Promise Check (Monte Carlo over the SimPy factory)."""
+    """Output of the Promise Check (Monte Carlo over the SimPy factory)."""
     n_runs: int
     on_time_probability: dict[date, float]   # candidate delivery date -> P(finish by that date)
     p50_completion: date

@@ -1,4 +1,4 @@
-"""App settings kept in the local SQLite DB (Person A), e.g. which project manager has which part type.
+"""App settings kept in the local SQLite DB, e.g. which project manager has which part type.
 
 The Gemini API key is NOT stored here: it comes from .streamlit/secrets.toml (see rfq/llm.py).
 """

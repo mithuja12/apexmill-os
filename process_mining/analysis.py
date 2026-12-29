@@ -1,4 +1,4 @@
-"""Process mining on the simulated event log (Person B).
+"""Process mining on the simulated event log.
 
 - PM4Py discovers the directly-follows graph (how orders really flow, including rework loops).
 - Pandas computes waiting time, processing time and rework per stage, and finds the bottleneck.

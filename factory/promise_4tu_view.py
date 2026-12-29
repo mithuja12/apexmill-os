@@ -1,4 +1,4 @@
-"""Streamlit UI for Promise Check on the real 4TU factory (Person B). Numbers from factory/promise_4tu.py."""
+"""Streamlit UI for Promise Check on the real 4TU factory. Numbers from factory/promise_4tu.py."""
 from __future__ import annotations
 
 from dataclasses import asdict

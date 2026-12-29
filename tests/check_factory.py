@@ -1,6 +1,6 @@
-"""Quick self-checks for Person B's modules (no pytest needed).
+"""Quick self-checks for the simulation and process mining (no pytest needed).
 
-    .venv\\Scripts\\python tests\\check_person_b.py
+    .venv\\Scripts\\python -m tests.check_factory
 
 Uses few simulation runs so it finishes in well under a minute.
 """

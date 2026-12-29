@@ -1,8 +1,8 @@
-"""One 'today' for the whole app (Person A).
+"""One 'today' for the whole app.
 
 The simulation runs in its own calendar (factory.promise.today(), 2026-09-13 in the demo scenario).
 Every date picker, lead-time calculation and project date uses this, so quotes, projects and
-Promise Check all agree. Falls back to the real date if Person B's module is not available.
+Promise Check all agree. Falls back to the real date if the simulation module is not available.
 """
 from __future__ import annotations
 

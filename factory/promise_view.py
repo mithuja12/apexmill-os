@@ -1,9 +1,9 @@
-"""Streamlit UI for the simulation half of Promise Check (Person B).
+"""Streamlit UI for the simulation half of Promise Check.
 
 Used by the shared page pages/3_Promise_Check.py. Every number shown comes from
 factory/promise.py (SimPy Monte Carlo); nothing here calls Gemini.
 
-Hand-off with Person A: the RFQ / Quote page stores the extracted order as
+Hand-off: another page can store an order as
     st.session_state["order_spec"] = OrderSpec(...)
 If it isn't there, `order_spec_input()` shows a small manual form so the page still works.
 """
@@ -22,13 +22,13 @@ from factory.promise import (UnknownMaterialError, _from_key, _live_key, earlies
 from factory.sim import load_config
 
 SESSION_KEY = "order_spec"
-FACTS_KEY = "promise_facts"     # Person A's Gemini explainer reads this dict
+FACTS_KEY = "promise_facts"     # the Gemini explainer reads this dict
 SAFE_CONFIDENCE = 0.85
 N_RUNS = 200
 
 
 def portal_live_orders(con=None) -> list:
-    """Open portal projects (Person A's portal.store, read only) as live orders for the simulation:
+    """Open portal projects (portal.store, read only) as live orders for the simulation:
     each enters today at the first stage it has not completed. Empty if the portal isn't available."""
     try:
         from portal import store
@@ -86,7 +86,7 @@ def improvement_labels() -> dict[str, str]:
 # --------------------------------------------------------------------------- input
 
 def order_spec_input() -> OrderSpec:
-    """The order to check: from Person A's RFQ page if available, otherwise a manual form."""
+    """The order to check: from the session if another page stored one, otherwise a manual form."""
     if isinstance(st.session_state.get(SESSION_KEY), OrderSpec):
         spec = st.session_state[SESSION_KEY]
         st.success(f"Checking **{spec.quantity} × {spec.part_name}** ({spec.material}) "

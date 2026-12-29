@@ -1,4 +1,4 @@
-"""Streamlit helpers shared by the Process Mining pages (Person B): cached data, the sidebar filter panel
+"""Streamlit helpers shared by the Process Mining pages: cached data, the sidebar filter panel
 (remembered across pages), and cached discovery / conformance results."""
 from __future__ import annotations
 

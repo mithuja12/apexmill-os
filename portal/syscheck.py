@@ -1,4 +1,4 @@
-"""System check (Person A): is the real 4TU data there, and does everything built on it work?
+"""System check: is the real 4TU data there, and does everything built on it work?
 
 For whoever runs the app, not the factory manager: .venv\\Scripts\\python -m portal.syscheck
 

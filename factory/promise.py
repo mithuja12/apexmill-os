@@ -1,4 +1,4 @@
-"""Promise Check: can we deliver a new order by a given date? (Person B)
+"""Promise Check: can we deliver a new order by a given date?
 
 For each of `n_runs` seeds, simulate the factory's current workload twice, without and with
 the new order (same seed: every order gets identical random draws in both runs). That gives:
@@ -45,7 +45,7 @@ def _backlog() -> tuple[tuple[SimOrder, ...], float]:
 
 
 def today() -> date:
-    """The scenario's current date (Person A / the page should use this, not the real clock)."""
+    """The scenario's current date (pages should use this, not the real clock)."""
     _, now_h = _backlog()
     return hours_to_datetime(now_h, load_config()).date()
 
@@ -226,7 +226,7 @@ def earliest_safe_date(result: SimResult, confidence: float = 0.85) -> date | No
 
 def explanation_facts(spec: OrderSpec, result: SimResult, details: dict | None = None,
                       confidence: float = 0.85) -> dict:
-    """Plain facts about a Promise Check, for Person A's Gemini explainer.
+    """Plain facts about a Promise Check, for the Gemini explainer.
     Gemini should only put these into words; it must not invent or change numbers."""
     cfg = load_config()
     problems = cfg["planted_problems"]

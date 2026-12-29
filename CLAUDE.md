@@ -1,28 +1,28 @@
 # ApexMill OS
 
-Hackathon project: check whether a new manufacturing order can realistically be delivered **before** accepting it.
-Python + Streamlit + Gemini + SimPy + PM4Py + Pandas + CSV. Demo data is simulated.
+Shows a factory its bottleneck, its late orders, and whether a new order can be delivered on time **before** accepting it.
+Python + Streamlit + Gemini + SimPy + PM4Py + pandas + SQLite. Main data: the real 4TU production log.
 
 ## Hard rules
 - Gemini does extraction (RFQ/drawing → `OrderSpec`) and explanations (`LateOrderFacts` → text) only.
   All numbers, predictions and probabilities come from Python, SimPy and PM4Py.
-- `contracts.py` and `factory.yaml` are shared. Change them only when both people agree; add fields, never rename or remove them.
+- `contracts.py` and `factory.yaml` are used across modules. Change them with care; add fields, never rename or remove them.
 - Prioritise a working end-to-end demo. No new dependencies beyond `requirements.txt` without agreement. Don't rewrite working code.
 - Never commit `.env`, `.streamlit/secrets.toml` or API keys. The Gemini key belongs to the app: `GEMINI_API_KEY` in the
   git-ignored `.streamlit/secrets.toml` (copy `secrets.toml.example`), read at startup. No page asks for it.
 
-## Branches
-- `main`: shared base; merge into it only through PRs.
-- `person-a`: Person A's work. `person-b`: Person B's work.
-
-## Module ownership
-| Owner | Paths |
+## Modules
+| Path | What it holds |
 |---|---|
-| Person A | `rfq/` (Gemini extraction, RFQ form logic), `costing/` (costing, similar-job finder, rework allowance), `pages/1_RFQ_Quote.py` |
-| Person B | `factory/` (12-stage SimPy model, Promise Check Monte Carlo), `process_mining/` (PM4Py maps, bottlenecks), `data/` (300 simulated orders, event logs), `pages/2_Process_Map.py` |
-| Shared | `contracts.py`, `factory.yaml`, `app.py`, `pages/3_Promise_Check.py` (A: inputs + cost + Gemini text; B: simulation results) |
+| `app.py`, `pages/`, `portal/` | Pages, sign-in, roles, customers, order updates, shared UI |
+| `factory/` | Simulation, Promise Check, fix testing, backtest, order updates |
+| `process_mining/` | Log cleaning, bottleneck, process maps, benchmark |
+| `rfq/` | Gemini calls, fix-finding agent, decision rule, app settings |
+| `costing/` | App database, demo or real factory mode, product catalogue |
+| `data/` | Simulated 300-order history |
+| `contracts.py`, `factory.yaml` | Shared data types and the simulated shop's definition |
 
-## Person B interfaces (use these, don't reimplement)
+## Factory and process mining interfaces (use these, don't reimplement)
 - `factory.promise.run_promise_check(spec: OrderSpec, n_runs=200, improvements=None) -> SimResult`
   (~1.5–3 s). Improvement keys come from `factory.yaml` `improvements`.
 - Unknown materials raise `factory.promise.UnknownMaterialError` (only factory.yaml grades: SS 304 / 316 / 430).
@@ -37,7 +37,7 @@ Python + Streamlit + Gemini + SimPy + PM4Py + Pandas + CSV. Demo data is simulat
   `st.session_state["promise_facts"]` = facts dict (Promise Check sets it; Gemini explainer reads it).
 - Two simulated worlds: `data/*.csv` is the 300-order history (Process Map, similar jobs);
   Promise Check uses a fixed backlog of 60 current orders (`factory.promise.existing_orders()`).
-- Self-check: `.venv\Scripts\python tests\check_person_b.py`. Regenerate data: `python data/generate_history.py`.
+- Self-check: `.venv\Scripts\python -m tests.check_factory`. Regenerate data: `python data/generate_history.py`.
 - History routes: `data.generate_history.history_orders()` = `make_orders` + `assign_routes` (part-family routes,
   repeat orders skip Engineering Review, planted deviations in `DEVIATIONS`). `factory/impact.py` replays the same
   orders. The Promise Check backlog still uses `make_orders` alone (unchanged).
@@ -63,7 +63,7 @@ Python + Streamlit + Gemini + SimPy + PM4Py + Pandas + CSV. Demo data is simulat
     real traces of the same part type (variant replay), work = sampled busy hours (per part when >= 10 samples,
     scaled by sqrt(qty / median qty)), non-queue delay = sampled real waits x `delay_factor()` (one parameter,
     calibrated on Jan–Feb orders by median |log error|, tested on March orders: `validate()`).
-    `today()` = 2012-03-01 (`CUTOFF`); `backlog()` = work orders open that day with their remaining real steps;
+    `CUTOFF` = 2012-03-01 (train/test split; today is `TODAY`, 2012-04-01, see below); `backlog()` = work orders open that day with their remaining real steps;
     `due_date_rule(part, release)` = release + P75 lead time of the part (all parts if < 5 orders): used everywhere.
     `run_promise_check(spec, n_runs, improvements, details)` returns the usual `SimResult` (~3 s cold);
     `spec.part_name` = a 4TU part type, `material` ignored (use ""). Improvements: `add_bottleneck_machine` (Lapping),
@@ -82,15 +82,14 @@ streamlit run app.py
 # optional: copy .streamlit/secrets.toml.example to .streamlit/secrets.toml, add the Gemini key, then start the app
 ```
 
-## Person A interfaces (use these, don't reimplement)
-- Ownership: Person A also owns `portal/` (logins, projects, notifications, role dashboards) and `rfq/clock.py`.
+## App interfaces (use these, don't reimplement)
 - `rfq.clock.today()`: one date for the whole app (calls `factory.promise.today()`, falls back to the real date).
 - `costing.catalog`: SQLite product catalogue + pricing. `connect()`, `products()`, `match_product()`,
   `merge_features()`, `price(con, features, qty, margin, route) -> Price` (unknown grade raises), `save_quote()`.
   Grades: SS 304 / SS 316 / SS 430 only. DB file `costing/db/apexmill.db` is created on first run (not committed).
 - 17 Dec: RFQ extraction and quoting REMOVED (pages/1_RFQ_Quote.py, rfq/extract.py, rfq/samples, rfq/cache).
   `costing/catalog.py` stays only as the portal DB (users, settings). The focus is process mining + Promise Check.
-- Promise Check slots for Person A: `rfq.promise_slots.render_verdict(spec, result)` (Accept / Renegotiate /
+- Promise Check decision and explanation: `rfq.promise_slots.render_verdict(spec, result)` (Accept / Renegotiate /
   Reject: accept if P(on time by requested date) >= 0.85 and no current order pushed late; renegotiate if an
   85%-safe date exists; else reject; `decide()` is the pure rule) and `render_explanation()` (reads `promise_facts`).
 - Factory manager navigation (18 Dec, plain-language UI): Today (Overview = landing page, Can we deliver?),
@@ -122,17 +121,17 @@ streamlit run app.py
   Project managers see "My Work Orders" (`portal/views/pm_projects.py`): the real 4TU work orders open on the cutoff
   day, assigned to PMs by part type (`factory.promise_4tu_view.pm_of_part`), with P(late) from `open_orders()`
   (shared with the Factory Overview). The factory manager's "Work Orders and Accounts" (`portal/views/fm_projects.py`) lists all 225 4TU work orders, PM workload, part-type reassignment (saved in `rfq.settings` key `pm_part_overrides`) and all logins.
-- 18 Dec, Person A: **backtest** `factory/backtest_4tu.py` (`python -m factory.backtest_4tu` -> `benchmark_results/4tu_backtest.*`):
+- 18 Dec: **backtest** `factory/backtest_4tu.py` (`python -m factory.backtest_4tu` -> `benchmark_results/4tu_backtest.*`):
   67 real March orders, usual promise (P75 rule) vs ApexMill 85%-safe promise (simulated at each order's release,
   route sampled from its part's history) vs a static P85 rule; censored orders counted late only when certainly late.
   Result: 7 vs 3 vs 3 broken promises; the static rule matches the simulation with fewer extra days (reported as is).
-- 18 Dec, Person A: **action agent "Find a fix"** on the Factory Overview (`portal/fix_panel.py`). `rfq/agent.find_fix(order_id)`:
+- 18 Dec: **action agent "Find a fix"** on the Factory Overview (`portal/fix_panel.py`). `rfq/agent.find_fix(order_id)`:
   Gemini proposes fixes ONLY from `factory.fixes_4tu.actions()` (prioritise, faster rework, +1 machine at the 1st/2nd
   bottleneck); `fixes_4tu.evaluate()` tests each with paired runs (one random stream per order, `_simulate_crn`, so
   differences are the action, not noise; `promise_4tu.simulate` is unchanged); `rank()` = no side effects first,
   then days saved, then cheaper kind; every single action is always tested, whatever Gemini proposes; Gemini words the recommendation from those numbers (template without a key).
   Tests: `tests/test_agent.py`.
-- 18 Dec evening, Person A: **today = 1 Apr 2012** (`promise_4tu.TODAY`, the day after the log ends). The open orders
+- 18 Dec evening: **today = 1 Apr 2012** (`promise_4tu.TODAY`, the day after the log ends). The open orders
   (`open_ids()`: active in the last week, not ended at Final Inspection/Packing; 33 real orders) are a real forecast;
   their remaining steps come from `remaining_route()` (most common continuation of the same part). `CUTOFF` (1 Mar)
   stays the train/test split, so calibration, validation and the backtest are unchanged. The simulation clock

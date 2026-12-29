@@ -1,4 +1,4 @@
-"""LateOrderFacts -> plain-English explanation (Person A).
+"""LateOrderFacts -> plain-English explanation.
 
 Python computes every number; Gemini only words them. Without an API key a template sentence is used.
 """
@@ -47,7 +47,7 @@ def _day(value) -> str:
 
 
 def template_promise_explanation(facts: dict) -> str:
-    """Plain-English fallback built only from Person B's explanation_facts."""
+    """Plain-English fallback built only from explanation_facts."""
     if not facts:
         return ""
     p = facts.get("probability_on_time_by_requested_date")

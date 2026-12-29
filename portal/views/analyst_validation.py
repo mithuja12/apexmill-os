@@ -1,4 +1,4 @@
-"""Validation and backtest (analysts' section, Person A). Reads the saved results in benchmark_results/:
+"""Validation and backtest (analysts' section). Reads the saved results in benchmark_results/:
 the discovered simulation against real lead times, and the backtest of delivery promises on real March orders."""
 import json
 from pathlib import Path

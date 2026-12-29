@@ -1,4 +1,4 @@
-"""Find the bottleneck (Person B): which station holds up the work, and which orders are stuck there.
+"""Find the bottleneck: which station holds up the work, and which orders are stuck there.
 
 Plain words only: the process graph and other process-mining detail stay on the analysts' pages."""
 import sys
@@ -175,4 +175,4 @@ f2.metric("Slowest stage", facts.slowest_stage)
 f3.metric(f"Orders ahead at {bottleneck}", facts.queue_ahead_at_bottleneck)
 st.write("**Planted problems hit:** " + (", ".join(facts.planted_problems_hit) or "none"))
 st.write("**Waiting hours by stage:**", facts.wait_hours_by_stage)
-st.caption("Person A's Gemini explainer turns these facts into a plain-English explanation.")
+st.caption("The AI explanation is written from these facts.")

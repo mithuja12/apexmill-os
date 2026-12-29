@@ -1,4 +1,4 @@
-"""Why orders are late (factory manager, Person A): three findings from the real 4TU records, in plain words.
+"""Why orders are late (factory manager): three findings from the real 4TU records, in plain words.
 
 Each finding is one sentence and one small chart, from the event log (factory.promise_4tu).
 """

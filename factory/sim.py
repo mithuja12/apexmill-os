@@ -1,4 +1,4 @@
-"""12-stage SimPy factory model (Person B).
+"""12-stage SimPy factory model.
 
 The same function, `run_factory`, is used for:
 Stainless steel sheet-metal shop; stages and planted problems come from factory.yaml.
@@ -187,7 +187,7 @@ class Factory:
             if (stage == INSPECTION_STAGE and i > 0 and reworks < MAX_REWORK_PASSES
                     and self.fails_inspection(order)):
                 # Back to factory.yaml rework_to if this route has it before inspection, else the stage
-                # just before inspection (same rule as Person A's portal.store.rework_target).
+                # just before inspection (same rule as portal.store.rework_target).
                 target = self.stages[stage].get("rework_to")
                 if target not in route[:i]:
                     target = route[i - 1]

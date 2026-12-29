@@ -1,4 +1,4 @@
-"""Single place for every Gemini call (Person A).
+"""Single place for every Gemini call.
 
 - Uses `google-genai` (in requirements.txt). Falls back to the old `google-generativeai` only if that is
   the one installed.

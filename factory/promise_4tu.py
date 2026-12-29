@@ -1,4 +1,4 @@
-"""Promise Check on the REAL 4TU factory (Person B). The simulation is discovered from the event log.
+"""Promise Check on the REAL 4TU factory. The simulation is discovered from the event log.
 
 Data: Levy (2014), "Production Analysis with Process Mining Technology", 4TU.ResearchData,
 DOI 10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399 (data/external/Production_Data.csv, not committed).

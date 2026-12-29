@@ -1,4 +1,4 @@
-"""Portal data: users (3 roles), projects, work updates and customer notifications (Person A).
+"""Portal data: users (3 roles), projects, work updates and customer notifications.
 
 Same SQLite file as the product catalogue. Roles:
   factory_manager  - sees every project, the process mining, Promise Check and recommendations

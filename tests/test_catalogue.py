@@ -1,4 +1,4 @@
-"""Person A tests: product catalogue pricing (portal DB), similar jobs, explanation.
+"""Product catalogue pricing (portal DB), similar jobs, explanation.
 No Gemini calls; the catalogue uses a temporary SQLite file."""
 from datetime import date
 from pathlib import Path

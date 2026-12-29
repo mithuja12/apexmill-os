@@ -114,10 +114,14 @@ streamlit run app.py
   from `.streamlit/secrets.toml`; all Gemini calls must go through `rfq.llm`. `rfq.settings` (`get`/`put`/`delete`, table
   `app_settings`) holds other app settings only. There is no Settings page: the system
   check is a command for whoever runs the app, `python -m portal.syscheck`.
-- Roles (17–18 Dec): the customer dashboard and customer logins were removed (the 4TU log has no customer records).
+- **Customers** (29 Dec): role `customer` sees only "My orders" (`portal/views/customer_orders.py`). `portal/customers.py` keeps
+  which company an order belongs to (`rfq.settings` key `customer_orders`): in the demo the 225 orders are shared between three
+  example companies, in a real copy an order has no customer until the factory manager gives it to one (Work orders, Customers
+  tab). `customers.split()` picks the only columns a customer may see. Tests: `tests/test_customers.py`.
+- Roles (17–18 Dec):
   Project managers see "My Work Orders" (`portal/views/pm_projects.py`): the real 4TU work orders open on the cutoff
   day, assigned to PMs by part type (`factory.promise_4tu_view.pm_of_part`), with P(late) from `open_orders()`
-  (shared with the Factory Overview). The factory manager's "Work Orders and Accounts" (`portal/views/fm_projects.py`) lists all 225 4TU work orders, PM workload, part-type reassignment (saved in `rfq.settings` key `pm_part_overrides`) and PM/FM logins.
+  (shared with the Factory Overview). The factory manager's "Work Orders and Accounts" (`portal/views/fm_projects.py`) lists all 225 4TU work orders, PM workload, part-type reassignment (saved in `rfq.settings` key `pm_part_overrides`) and all logins.
 - 18 Dec, Person A: **backtest** `factory/backtest_4tu.py` (`python -m factory.backtest_4tu` -> `benchmark_results/4tu_backtest.*`):
   67 real March orders, usual promise (P75 rule) vs ApexMill 85%-safe promise (simulated at each order's release,
   route sampled from its part's history) vs a static P85 rule; censored orders counted late only when certainly late.

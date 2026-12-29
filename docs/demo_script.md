@@ -21,7 +21,8 @@
 | 1:50 | **Overview**, Help a late order | Choose **Case 61**, click **Find a fix** | "The app tests each change before suggesting it. For this order, doing the rework faster finishes it about 4 days sooner, and no other order is delayed." |
 | 2:30 | **Can we deliver?** | Keep **Ballnut**, **25**, **16/04/2012**. Click **Check this order** | "A customer wants 25 ballnuts by 16 April. Should we say yes?" |
 | 2:45 | **Can we deliver?** | Read the amber box, then the Why text | "Not by 16 April. There is only a 69% chance. Offer 2 May, when we are at least 85% sure. AI writes this explanation, but every number is calculated from the factory's own records." |
-| 3:20 | **Work orders** | Click through the four tabs | "Every order, updates from the shop floor, and who manages what, in one place." |
+| 3:20 | **Work orders** | Click through the five tabs | "Every order, updates from the shop floor, and who manages what, in one place." |
+| 3:30 | Sign out, then **Customer** | Point at the main answer | "The customer sees only their own orders and when to expect them, so they don't have to call. The company names are examples." |
 | 3:40 | Any page | Finish | "The manager sees the problem, the reason and the next step, without needing to be a data expert." |
 
 ## Questions you may get

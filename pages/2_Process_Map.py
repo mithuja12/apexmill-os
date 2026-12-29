@@ -15,9 +15,10 @@ from process_mining.analysis import (dfg_to_dot, discover_dfg, find_bottleneck, 
                                      late_order_facts, late_vs_on_time, load_event_log,
                                      load_orders, stage_stats)
 
-from portal import ui  # noqa: E402
+from portal import auth, ui  # noqa: E402
 
 st.set_page_config(page_title="Find the bottleneck · ApexMill OS", layout="wide")
+auth.require_role("factory_manager")
 from factory import promise_4tu as p4  # noqa: E402
 from process_mining import benchmark as bm  # noqa: E402
 

@@ -472,6 +472,9 @@ DEMO_USERS = [
     ("fm", "fm@2026", "Factory Manager", "factory_manager", None),
     ("pm.arun", "arun@2026", "Arun K (Project Manager)", "project_manager", None),
     ("pm.kavya", "kavya@2026", "Kavya R (Project Manager)", "project_manager", None),
+    ("nilgiri", "nilgiri@2026", "Nilgiri Switchgear Works", "customer", "Nilgiri Switchgear Works"),
+    ("deccan", "deccan@2026", "Deccan Conveyors", "customer", "Deccan Conveyors"),
+    ("bhavani", "bhavani@2026", "Bhavani Food Machinery", "customer", "Bhavani Food Machinery"),
 ]
 
 # customer, product, qty, PM, lead time in days from order start, stages completed, extra event, rush
@@ -489,7 +492,11 @@ def seed_demo(con, today: date | None = None) -> bool:
         file = con.execute("PRAGMA database_list").fetchone()["file"]
         if file and os.path.realpath(file) == os.path.realpath(catalog.DB_PATH):
             return False
-    if con.execute("SELECT COUNT(*) FROM users").fetchone()[0] > 0:
+    have = {u["username"] for u in users(con)}
+    if have:
+        for u in DEMO_USERS:         # a demo database from before the customer accounts
+            if mode.DEMO and u[0] not in have:
+                add_user(con, *u)
         return False
     today = today or clock.today()
     for u in DEMO_USERS:

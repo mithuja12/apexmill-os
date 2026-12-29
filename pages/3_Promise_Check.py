@@ -9,13 +9,14 @@ from pathlib import Path
 
 import streamlit as st
 
-from portal import ui
+from portal import auth, ui
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from factory import promise_4tu  # noqa: E402
 
 st.set_page_config(page_title="Can we deliver? · ApexMill OS", layout="wide")
+auth.require_role("factory_manager")
 ui.header("Can we deliver?", "Enter a new order to see if it can be finished on time, before you accept it.", "Today")
 
 if not promise_4tu.available():

@@ -1,12 +1,12 @@
 """Factory manager: every work order of the REAL 4TU machining job shop (Levy 2014), project-manager workload and
 assignment, and logins. Numbers come from the event log and the simulation discovered from it
-(factory/promise_4tu.py). Quotes and customer accounts are gone: the 4TU log has neither."""
+(factory/promise_4tu.py). The log names no customers: portal/customers.py keeps which company an order belongs to."""
 import pandas as pd
 import streamlit as st
 
 from factory import promise_4tu as p4
 from factory.promise_4tu_view import forget_pm, open_orders, pm_of_part, set_pm_for_part
-from portal import auth, store, ui, update_panel
+from portal import auth, customers, store, ui, update_panel
 
 user = auth.require_role("factory_manager")
 con = auth.get_con()
@@ -23,6 +23,7 @@ opn = open_orders().set_index("Work order")
 pm = pm_of_part()
 full = {u["username"]: u["full_name"].replace(" (Project Manager)", "") for u in store.users(con)}
 pm_names = [u["username"] for u in store.users(con, "project_manager")]
+owner = customers.owners()
 rows = []
 for oid, r in c.iterrows():
     is_open = oid in opn.index
@@ -32,7 +33,7 @@ for oid, r in c.iterrows():
                  "Finished / expected": (opn.at[oid, "Expected finish"] if is_open else r["finish"].date()),
                  "Late risk": int(opn.at[oid, "Late risk"]) if is_open else None,
                  "On time": ("" if status != "Finished" else "Yes" if r["on_time"] else "No"),
-                 "PM": pm.get(r["part"], "-"), "Released": r["release"].date(),
+                 "PM": pm.get(r["part"], "-"), "Customer": owner.get(oid, ""), "Released": r["release"].date(),
                  "Steps": len(r["trace"]), "Rework visits": int(r["rework_visits"])})
 wo = pd.DataFrame(rows)
 fin = wo[wo["Status"] == "Finished"]
@@ -43,7 +44,8 @@ ui.figures([
     (len(fin), "finished orders"),
     (f"{(fin['On time'] == 'Yes').mean():.0%}", "of finished orders were on time"),
 ])
-tab_all, tab_update, tab_pm, tab_logins = st.tabs(["All orders", "Update an order", "Project managers", "Logins"])
+tab_all, tab_update, tab_pm, tab_cust, tab_logins = st.tabs(["All orders", "Update an order", "Project managers", "Customers",
+                                                             "Logins"])
 
 with tab_update:
     update_panel.render(open_orders(), user, key="fm_upd")
@@ -97,10 +99,35 @@ with tab_pm:
                 st.session_state["wo_flash"] = f"{part} ({n} open work orders) moved to {full.get(new_pm, new_pm)}."
                 st.rerun()
 
+with tab_cust:
+    st.caption("A customer sees only the orders you give them: progress, due date and expected date. They don't see "
+               "machines, workers, notes or other customers.")
+    names = customers.companies(con)
+    if not names:
+        st.info("No customers yet. Add a customer in the Logins tab, then give them their orders here.")
+    else:
+        st.dataframe(pd.DataFrame([{"Customer": n, "Open orders": int(((wo["Customer"] == n) & (wo["Status"] == "Open")).sum()),
+                                    "Finished orders": int(((wo["Customer"] == n) & (wo["Status"] == "Finished")).sum())}
+                                   for n in names]), hide_index=True, width="stretch")
+        with st.form("give_orders", clear_on_submit=True):
+            st.markdown("**Give orders to a customer**")
+            about = {r["Work order"]: f"{r['Work order']}: {r['Qty']} x {r['Part type']} ({r['Customer'] or 'no customer'})"
+                     for r in wo.sort_values(["Status", "Work order"], ascending=[False, True]).to_dict("records")}
+            chosen = st.multiselect("Orders", list(about), format_func=about.get)
+            to = st.selectbox("Customer", [*names, ""], format_func=lambda n: n or "No customer")
+            if st.form_submit_button("Save", type="primary"):
+                if not chosen:
+                    st.error("Choose at least one order.")
+                else:
+                    customers.give(chosen, to, user["username"])
+                    n = f"{len(chosen)} order{'s' if len(chosen) > 1 else ''}"
+                    st.session_state["wo_flash"] = f"{n} given to {to}." if to else f"{n} no longer shown to a customer."
+                    st.rerun()
+
 with tab_logins:
-    logins = [u for u in store.users(con) if u["role"] != "customer"]
-    st.dataframe(pd.DataFrame([{"Name": u["full_name"], "Username": u["username"], "Role": store.ROLES[u["role"]]}
-                               for u in logins]), hide_index=True, width="stretch")
+    logins = store.users(con)
+    st.dataframe(pd.DataFrame([{"Name": u["full_name"], "Username": u["username"], "Role": store.ROLES[u["role"]],
+                                "Company": u["customer_name"] or ""} for u in logins]), hide_index=True, width="stretch")
     if st.session_state.get("login_flash"):
         text, one_time = st.session_state.pop("login_flash")
         st.success(text)
@@ -113,15 +140,18 @@ with tab_logins:
         st.markdown("**Add a login**")
         name = st.text_input("Full name")
         username = st.text_input("Username")
-        role = st.selectbox("Role", ["project_manager", "factory_manager"], format_func=lambda r: store.ROLES[r])
+        role = st.selectbox("Role", ["project_manager", "factory_manager", "customer"], format_func=lambda r: store.ROLES[r])
+        company = st.text_input("Company (only for a customer)")
         if st.form_submit_button("Add login", type="primary"):
-            problem = ("Enter their full name." if not name.strip() else store.username_problem(username)
+            company = customers.same_company(con, company) if role == "customer" else None
+            problem = ("Enter their full name." if not name.strip() else
+                       "Enter the customer's company." if company == "" else store.username_problem(username)
                        or ("That username already exists." if store.user(con, username) else None))
             if problem:
                 st.error(problem)
             else:
                 pw = store.temporary_password()
-                store.add_user(con, username, pw, name.strip(), role, must_change=True)
+                store.add_user(con, username, pw, name.strip(), role, company, must_change=True)
                 st.session_state["login_flash"] = (f"Login added for {name.strip()}. Username: "
                                                    f"{username.strip().lower()}. One-time password:", pw)
                 st.rerun()

@@ -3,7 +3,7 @@
 Factory Manager : Today (Overview, Can we deliver?), Improve (Find the bottleneck, Why orders are late),
                   Records (Work orders). The process-mining pages are for analysts and not registered.
 Project Manager : my work orders (real 4TU work orders open today, 1 Apr 2012)
-The customer dashboard was removed: the 4TU log has no customer records.
+Customer        : my orders (only the orders given to their company, portal/customers.py)
 Pages a role cannot see are not registered for it, so they cannot be opened by URL either.
 """
 import streamlit as st
@@ -49,8 +49,11 @@ if user["role"] == "factory_manager":
 elif user["role"] == "project_manager":
     pages = {"Today": [st.Page("portal/views/pm_projects.py", title="My work orders", icon=":material/construction:",
                                default=True)], **account}
-else:   # no customer dashboard: the real 4TU log has no customer records
-    st.error("This account has no dashboard. Sign in as the factory manager or a project manager.")
+elif user["role"] == "customer":
+    pages = {"Today": [st.Page("portal/views/customer_orders.py", title="My orders", icon=":material/package_2:",
+                               default=True)], **account}
+else:
+    st.error("This account has no pages. Ask the factory manager for help.")
     st.stop()
 
 st.navigation(pages).run()

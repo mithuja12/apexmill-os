@@ -21,6 +21,8 @@ One copy per factory: its own folder or server, its own database, its own logins
 
 - The factory manager adds people in **Work orders**, **Logins**. Each person gets a one-time password and chooses their own
   when they first sign in.
+- To let a customer in, add a login with the role Customer and their company name. Then open the **Customers** tab and give them
+  their orders. They see nothing until you do, and never another customer's orders.
 - Forgotten password: the factory manager gives a new one-time password in the same place.
 - The only factory manager is locked out: on the server, run
   `.venv\Scripts\python -m portal.reset_password <username>`

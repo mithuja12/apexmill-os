@@ -24,7 +24,7 @@ def test_logins_are_separate_and_hashed(con):
     assert store.authenticate(con, "fm", "fm@2026")["role"] == "factory_manager"
     assert store.authenticate(con, "pm.arun", "arun@2026")["role"] == "project_manager"
     assert store.authenticate(con, "pm.arun", "fm@2026") is None
-    assert store.authenticate(con, "deccan", "deccan@2026") is None   # customer logins removed (no 4TU customer data)
+    assert store.authenticate(con, "deccan", "deccan@2026")["customer_name"] == "Deccan Conveyors"
     row = con.execute("SELECT password_hash FROM users WHERE username='fm'").fetchone()
     assert "fm@2026" not in row["password_hash"]
 

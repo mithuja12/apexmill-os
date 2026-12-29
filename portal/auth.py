@@ -94,7 +94,8 @@ def _intro() -> str:
 
 
 _QUICK = [("fm", ":material/factory:", "Factory manager"),
-          ("pm.arun", ":material/engineering:", "Project manager")]
+          ("pm.arun", ":material/engineering:", "Project manager"),
+          ("deccan", ":material/package_2:", "Customer")]
 
 
 def _sign_in(username: str, password: str) -> None:
@@ -164,15 +165,15 @@ def login_page() -> None:
         if ok:
             _sign_in(username, password)
         if not mode.DEMO:
-            st.markdown('<div class="am-demo">Accounts are created by your factory manager. Forgot your password? '
+            st.markdown('<div class="am-demo">Accounts are created by the factory manager. Forgot your password? '
                         'Ask them for a new one.</div>',
                         unsafe_allow_html=True)
             return
-        st.markdown('<div class="am-demo">Accounts are created by your factory manager. To look around, use a demo '
+        st.markdown('<div class="am-demo">Accounts are created by the factory manager. To look around, use a demo '
                     'account below.</div>', unsafe_allow_html=True)
         demo = {u: p for u, p, *_ in store.DEMO_USERS}
-        for col, (u, icon, label) in zip(st.columns(2), _QUICK):
-            if col.button(label, icon=icon, key=f"quick_{u}", width="stretch"):
+        for u, icon, label in _QUICK:
+            if st.button(label, icon=icon, key=f"quick_{u}", width="stretch"):
                 _sign_in(u, demo[u])
         with st.expander("All demo accounts"):
             st.markdown(

@@ -1,5 +1,8 @@
 # ApexMill OS
 
+**[Try the live demo](https://apexmill-os.streamlit.app)**: choose a demo account on the sign-in page. If the app is asleep, wake
+it and give it a minute.
+
 A web app that helps a factory manager answer three questions:
 
 - **What is holding up the factory?** It finds the station where orders wait longest.
@@ -109,8 +112,8 @@ forecasts are a guide and not a guarantee.
 You need Python 3.13 (the version it was tested with). These commands are for Windows PowerShell.
 
 ```powershell
-git clone https://github.com/mithuja12/mavik-smart_manufacturing_platform.git
-cd mavik-smart_manufacturing_platform
+git clone https://github.com/mithuja12/apexmill-os.git
+cd apexmill-os
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 Copy-Item .streamlit\secrets.toml.example .streamlit\secrets.toml

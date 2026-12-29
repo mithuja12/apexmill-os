@@ -1,7 +1,7 @@
 """ApexMill OS entry point: sign-in and role-based routing.
 
 Factory Manager : Today (Overview, Can we deliver?), Improve (Find the bottleneck, Why orders are late),
-                  Records (Work orders, Settings). The process-mining pages are for analysts and not registered.
+                  Records (Work orders). The process-mining pages are for analysts and not registered.
 Project Manager : my work orders (real 4TU work orders open today, 1 Apr 2012)
 The customer dashboard was removed: the 4TU log has no customer records.
 Pages a role cannot see are not registered for it, so they cannot be opened by URL either.
@@ -43,8 +43,6 @@ if user["role"] == "factory_manager":
         ],
         "Records": [
             st.Page("portal/views/fm_projects.py", title="Work orders", icon=":material/folder_shared:"),
-            st.Page("portal/views/fm_settings.py", title="Settings", icon=":material/settings:",
-                    url_path="settings"),
         ],
         **account,
     }

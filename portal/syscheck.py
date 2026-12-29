@@ -1,4 +1,6 @@
-"""System check for the admin page (Person A): is the real 4TU data there, and does everything built on it work?
+"""System check (Person A): is the real 4TU data there, and does everything built on it work?
+
+For whoever runs the app, not the factory manager: .venv\\Scripts\\python -m portal.syscheck
 
 Each check returns (name, ok, detail). Expected values come from the 17-18 Dec runs on the 4TU log.
 """
@@ -103,3 +105,22 @@ OPTIONAL = {"AI explanations"}   # the app works without it (templates)
 
 def run_all() -> list[tuple[str, bool, str]]:
     return [_check(name, fn) for name, fn in CHECKS]
+
+
+def main() -> int:
+    """Print every check; 1 if a needed one failed."""
+    import os
+    from costing import mode
+    for name in ("GEMINI_API_KEY", "GEMINI_MODEL"):      # Streamlit loads these for the app; here we do it ourselves
+        if mode.setting(name):
+            os.environ[name] = mode.setting(name)
+    failed = False
+    for name, ok, detail in run_all():
+        optional = name in OPTIONAL
+        failed = failed or not (ok or optional)
+        print(f"{'OK' if ok else 'NOTE' if optional else 'FAILED':8}{name}: {detail}")
+    return int(failed)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

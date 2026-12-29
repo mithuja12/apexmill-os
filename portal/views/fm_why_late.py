@@ -13,7 +13,7 @@ auth.require_role("factory_manager")
 ui.header("Why orders are late", "What makes orders miss their date in this factory.", "Improve")
 
 if not p4.available():
-    st.error("The factory's records are missing. Open Settings and run the System check for help.")
+    st.error("The factory's records are missing. Ask the person who installed the app to add them.")
     st.stop()
 
 

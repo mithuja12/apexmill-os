@@ -19,8 +19,8 @@ st.set_page_config(page_title="Can we deliver? · ApexMill OS", layout="wide")
 ui.header("Can we deliver?", "Enter a new order to see if it can be finished on time, before you accept it.", "Today")
 
 if not promise_4tu.available():
-    st.error("The factory's records are missing (data/external/Production_Data.csv). Open Settings and run the "
-             "System check for help.")
+    st.error("The factory's records are missing (data/external/Production_Data.csv). Ask the "
+             "person who installed the app to add them.")
     st.stop()
 
 from factory.promise_4tu_view import (order_spec_input, render_chart, render_delays,  # noqa: E402

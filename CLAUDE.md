@@ -95,7 +95,7 @@ streamlit run app.py
   85%-safe date exists; else reject; `decide()` is the pure rule) and `render_explanation()` (reads `promise_facts`).
 - Factory manager navigation (18 Dec, plain-language UI): Today (Overview = landing page, Can we deliver?),
   Improve (Find the bottleneck = `pages/2_Process_Map.py`, Why orders are late = `portal/views/fm_why_late.py`),
-  Records (Work orders, Settings). 28 Dec: the Process mining section (Discovery, Conformance) was removed from the
+  Records (Work orders). 28 Dec: the Process mining section (Discovery, Conformance) was removed from the
   app; the manager only needs the bottleneck. Manager pages use no simulation/mining jargon, diagrams or decoration:
   one main answer (`ui.answer`), key numbers (`ui.figures`), labelled bars (`ui.bars`); amber = bottleneck,
   red = late, green = good. Discovery, Conformance, Event log, Variants and
@@ -112,7 +112,8 @@ streamlit run app.py
 - Tests: `python -m pytest -q tests/`.
 - Gemini key and model: `rfq.llm.api_key()` and `model_name()` read GEMINI_API_KEY / GEMINI_MODEL, which Streamlit loads
   from `.streamlit/secrets.toml`; all Gemini calls must go through `rfq.llm`. `rfq.settings` (`get`/`put`/`delete`, table
-  `app_settings`) holds other app settings only. `portal/views/fm_settings.py` shows just the system check.
+  `app_settings`) holds other app settings only. There is no Settings page: the system
+  check is a command for whoever runs the app, `python -m portal.syscheck`.
 - Roles (17–18 Dec): the customer dashboard and customer logins were removed (the 4TU log has no customer records).
   Project managers see "My Work Orders" (`portal/views/pm_projects.py`): the real 4TU work orders open on the cutoff
   day, assigned to PMs by part type (`factory.promise_4tu_view.pm_of_part`), with P(late) from `open_orders()`

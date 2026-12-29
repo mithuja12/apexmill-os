@@ -5,8 +5,8 @@
 1. The factory data file is in `data/external/Production_Data.csv` (see the README in that folder).
 2. `.streamlit/secrets.toml` has the Gemini key and `DEMO_LOGINS = "on"` (copy `secrets.toml.example`).
 3. Start the app: `.venv\Scripts\python -m streamlit run app.py`, then open http://localhost:8501.
-4. Sign in as the factory manager, open **Settings** and click **Run system check**. Every line should be green.
-5. Open **Overview**, **Find the bottleneck** and **Can we deliver?** once, so they load quickly in the demo.
+4. In a second terminal, run the system check: `.venv\Scripts\python -m portal.syscheck`. Every line should say OK.
+5. Sign in as the factory manager and open **Overview**, **Find the bottleneck** and **Can we deliver?** once, so they load quickly in the demo.
    Then sign out.
 
 ## The demo
@@ -18,7 +18,7 @@
 | 0:45 | **Overview** | Point at the amber box and the bars | "Lapping is the bottleneck. Orders wait about 3 days there for about 8 hours of work." |
 | 1:05 | **Find the bottleneck** | Show the orders that need Lapping next | "These are the 6 open orders that need that station next, with the earliest due date first." |
 | 1:30 | **Why orders are late** | Point at the first box | "Orders that need rework are late three times as often: 72%, against 23% for the rest." |
-| 1:50 | **Overview**, Help a late order | Choose **Case 61**, click **Find a fix** | "The app tests each change before suggesting it. For this order, doing the rework faster finishes it about 6 days sooner, and no other order is delayed." |
+| 1:50 | **Overview**, Help a late order | Choose **Case 61**, click **Find a fix** | "The app tests each change before suggesting it. For this order, doing the rework faster finishes it about 4 days sooner, and no other order is delayed." |
 | 2:30 | **Can we deliver?** | Keep **Ballnut**, **25**, **16/04/2012**. Click **Check this order** | "A customer wants 25 ballnuts by 16 April. Should we say yes?" |
 | 2:45 | **Can we deliver?** | Read the amber box, then the Why text | "Not by 16 April. There is only a 69% chance. Offer 2 May, when we are at least 85% sure. AI writes this explanation, but every number is calculated from the factory's own records." |
 | 3:20 | **Work orders** | Click through the four tabs | "Every order, updates from the shop floor, and who manages what, in one place." |

@@ -67,3 +67,11 @@ def test_system_check_passes_on_the_real_data(monkeypatch):
     monkeypatch.setattr(llm, "api_key", lambda: None)
     results = {name: ok for name, ok, _ in syscheck.run_all()}
     assert all(ok for name, ok in results.items() if name not in syscheck.OPTIONAL), results
+
+
+def test_find_a_fix_and_the_overview_agree_on_late_orders():
+    from factory.promise_4tu_view import open_orders
+    seen = open_orders().set_index("Work order")["Late risk"]
+    assert set(fx.at_risk()) == set(seen[seen >= 50].index)
+    for oid in seen.index:
+        assert abs(100 * fx.order_facts(oid)["chance_of_being_late"] - seen[oid]) <= 1   # rounding only

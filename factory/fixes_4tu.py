@@ -18,7 +18,7 @@ import simpy
 
 from factory import promise_4tu as p4
 
-RUNS = 100
+RUNS = p4.N_RUNS       # the same runs as the Overview, so every page gives an order the same late risk
 SAFE = 0.85
 SIDE_EFFECT = 0.10
 KIND_ORDER = {"free": 0, "process": 1, "investment": 2}
@@ -111,9 +111,10 @@ def _late(times: list[float], due_h: float) -> float:
 
 
 def at_risk(min_late: float = 0.5) -> list[str]:
+    """Open orders likely to be late, worst first. Whole percentages, like the Overview."""
     base = _runs(None, ())
     jobs = sorted(p4.backlog(), key=lambda j: -_late(base[j.oid], j.due_h))
-    return [j.oid for j in jobs if _late(base[j.oid], j.due_h) >= min_late]
+    return [j.oid for j in jobs if round(100 * _late(base[j.oid], j.due_h)) >= 100 * min_late]
 
 
 def evaluate(oid: str, combo: tuple[str, ...]) -> dict:

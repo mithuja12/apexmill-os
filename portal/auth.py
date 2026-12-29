@@ -164,10 +164,12 @@ def login_page() -> None:
         if ok:
             _sign_in(username, password)
         if not mode.DEMO:
-            st.markdown('<div class="am-demo">Forgot your password? Ask your factory manager for a new one.</div>',
+            st.markdown('<div class="am-demo">Accounts are created by your factory manager. Forgot your password? '
+                        'Ask them for a new one.</div>',
                         unsafe_allow_html=True)
             return
-        st.markdown('<div class="am-demo">Just looking? Open the demo as:</div>', unsafe_allow_html=True)
+        st.markdown('<div class="am-demo">Accounts are created by your factory manager. To look around, use a demo '
+                    'account below.</div>', unsafe_allow_html=True)
         demo = {u: p for u, p, *_ in store.DEMO_USERS}
         for col, (u, icon, label) in zip(st.columns(2), _QUICK):
             if col.button(label, icon=icon, key=f"quick_{u}", width="stretch"):

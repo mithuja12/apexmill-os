@@ -40,17 +40,9 @@ def test_settings_store_replaces_and_deletes():
     assert settings.get("x") is None
 
 
-def test_the_settings_page_never_asks_for_a_key():
-    src = open("portal/views/fm_settings.py", encoding="utf-8").read()
-    assert "text_input" not in src and "api_key" not in src
-
-
 def test_the_key_file_is_git_ignored():
     assert ".streamlit/secrets.toml" in open(".gitignore", encoding="utf-8").read().splitlines()
 
 
-def test_settings_page_is_factory_manager_only():
-    src = open("app.py", encoding="utf-8").read()
-    fm_block = src.split('elif user["role"] == "project_manager"')[0]
-    assert "portal/views/fm_settings.py" in fm_block
-    assert src.count("fm_settings.py") == 1
+def test_there_is_no_settings_page():
+    assert "fm_settings" not in open("app.py", encoding="utf-8").read()

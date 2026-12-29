@@ -94,3 +94,16 @@ def test_a_customer_cannot_open_factory_pages(page):
     at.session_state["user"] = store.user(_seeded(), "deccan")
     at.run()
     assert [e.value for e in at.error] == ["You do not have access to this page."] and not at.dataframe
+
+
+@pytest.mark.parametrize("role", list(store.ROLES))
+def test_every_role_can_replace_a_one_time_password(role):
+    con = _seeded()
+    store.add_user(con, "newbie", "one-time-1234", "New", role, "Acme" if role == "customer" else None, must_change=True)
+    at = _open_as("newbie")
+    assert not at.error
+    for box, value in zip(at.text_input, ["one-time-1234", "green-spindle-42", "green-spindle-42"]):
+        box.set_value(value)
+    next(b for b in at.button if b.label == "Save new password").click().run()
+    assert not at.error and not at.exception
+    assert not store.authenticate(con, "newbie", "green-spindle-42")["must_change"]

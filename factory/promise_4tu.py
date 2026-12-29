@@ -339,6 +339,13 @@ def _new_job(spec: OrderSpec, rng: random.Random) -> _Job:
                 _h(pd.Timestamp(spec.requested_due_date) + pd.Timedelta(hours=23, minutes=59)), spec.is_rush)
 
 
+def _simulate_paired(jobs: list[_Job], seed: int, factor: float, improvements_: tuple[str, ...]) -> dict:
+    """simulate() with one random stream per order, as in Find a fix: a rush flag, a machine or a new order then
+    changes only what it really affects, instead of reshuffling every order's luck."""
+    from factory.fixes_4tu import _simulate_crn
+    return _simulate_crn(jobs, seed=seed, delay_factor=factor, improvements_=improvements_)
+
+
 def _without(improvements_: tuple[str, ...], n_runs: int, factor: float) -> dict[str, list[float]]:
     """The open orders' simulated finish hours with no new order (cached per set of updates)."""
     from factory import updates_4tu
@@ -349,7 +356,7 @@ def _without(improvements_: tuple[str, ...], n_runs: int, factor: float) -> dict
 def _without_v(improvements_: tuple[str, ...], n_runs: int, factor: float, _version: tuple) -> dict[str, list[float]]:
     out: dict[str, list[float]] = {j.oid: [] for j in backlog()}
     for r in range(n_runs):
-        d = simulate(list(backlog()), seed=r, delay_factor=factor, improvements_=improvements_)
+        d = _simulate_paired(list(backlog()), r, factor, improvements_)
         for k, v in d.items():
             out[k].append(v)
     return out
@@ -369,7 +376,7 @@ def run_promise_check(spec: OrderSpec, n_runs: int = N_RUNS, improvements: list[
         new = _new_job(spec, random.Random(10_000 + r))
         for a in new.route:
             wait_by_stage[a] = wait_by_stage.get(a, 0) + 1
-        d = simulate(jobs + [new], seed=r, delay_factor=k, improvements_=imp)
+        d = _simulate_paired(jobs + [new], r, k, imp)
         done_new.append(d[NEW_ORDER_ID])
         for j in jobs:
             with_new[j.oid].append(d[j.oid])

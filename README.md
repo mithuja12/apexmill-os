@@ -28,7 +28,7 @@ attempts lock a login for five minutes, passwords are stored hashed, and each pa
 **Can we deliver?** Enter a part, a quantity and a date. The app simulates the order alongside all the work already in the
 factory, 200 times, and recommends whether to accept, offer a later date, or refuse.
 
-![Delivery check: a 69% chance by 16 April, so offer 2 May instead](docs/screenshots/can-we-deliver.png)
+![Delivery check: a 70% chance by 16 April, so offer 28 April instead](docs/screenshots/can-we-deliver.png)
 
 **Find the bottleneck.** See the average wait at each station and the open orders that need the slowest one next.
 

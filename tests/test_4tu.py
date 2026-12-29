@@ -1,5 +1,5 @@
 """4TU real factory: log, due-date rule, discovered simulation, Promise Check. Skipped without the CSV."""
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 import pytest
@@ -63,3 +63,15 @@ def test_report_section_survives_benchmark_rewrite(tmp_path):
     text = md.read_text()
     assert text.startswith("# Title") and text.count(ds.START) == 1 and text.count(ds.NOTE_START) == 1
     assert "body from benchmark.py" in text and "Simulation validation" in text
+
+
+def test_a_rush_order_or_a_better_factory_is_never_a_worse_answer():
+    from factory.promise import probability_by
+    due = p4.today() + timedelta(days=15)
+
+    def chance(rush=False, imp=None):
+        return probability_by(p4.run_promise_check(OrderSpec("Ballnut", "", 25, due, is_rush=rush), improvements=imp), due)
+    normal = chance()
+    assert chance(rush=True) >= normal
+    for imp in ("add_bottleneck_machine", "add_second_bottleneck_machine", "faster_rework"):
+        assert chance(imp=[imp]) >= normal

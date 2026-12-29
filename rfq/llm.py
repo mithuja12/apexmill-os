@@ -14,6 +14,7 @@ import os
 import re
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
+TIMEOUT_S = 20      # give up after this, so a page never hangs: callers then use their standard wording
 
 
 def model_name() -> str:
@@ -24,12 +25,16 @@ def api_key() -> str | None:
     return os.getenv("GEMINI_API_KEY", "").strip() or None
 
 
+def _client(key: str):
+    from google import genai
+    from google.genai import types
+    return genai.Client(api_key=key, http_options=types.HttpOptions(timeout=TIMEOUT_S * 1000))
+
+
 def check_key(key: str, model: str) -> tuple[bool, str]:
     """Make one tiny call with this key and model. Returns (ok, message)."""
     try:
-        from google import genai
-
-        client = genai.Client(api_key=key)  # keep a reference: a garbage-collected client closes itself
+        client = _client(key)  # keep a reference: a garbage-collected client closes itself
         text = client.models.generate_content(model=model, contents="Reply with OK").text
         return True, f"Gemini answered ({model}): {text.strip()[:40]}"
     except Exception as exc:  # bad key, unknown model, quota, network ...
@@ -71,10 +76,9 @@ def generate_json(prompt: str, file_bytes: bytes | None = None, mime_type: str |
         raise GeminiError("GEMINI_API_KEY is not set")
 
     try:  # current SDK
-        from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=key)
+        client = _client(key)
         parts = []
         if file_bytes is not None:
             parts.append(types.Part.from_bytes(data=file_bytes, mime_type=mime_type))
@@ -118,9 +122,7 @@ def generate_text(prompt: str) -> str:
     if key is None:
         raise GeminiError("GEMINI_API_KEY is not set")
     try:
-        from google import genai
-
-        client = genai.Client(api_key=key)
+        client = _client(key)
         return client.models.generate_content(model=model_name(), contents=prompt).text.strip()
     except ImportError:
         pass

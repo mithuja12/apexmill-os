@@ -46,3 +46,17 @@ def test_the_key_file_is_git_ignored():
 
 def test_there_is_no_settings_page():
     assert "fm_settings" not in open("app.py", encoding="utf-8").read()
+
+
+def test_a_silent_gemini_does_not_hang_the_app(monkeypatch):
+    import socket
+    import time
+    server = socket.create_server(("127.0.0.1", 0))         # accepts the call and never answers
+    monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", f"http://127.0.0.1:{server.getsockname()[1]}")
+    monkeypatch.setenv("GEMINI_API_KEY", "app-key-value-123456")
+    monkeypatch.setattr(llm, "TIMEOUT_S", 1)
+    start = time.perf_counter()
+    with pytest.raises(llm.GeminiError):
+        llm.generate_text("hello")
+    server.close()
+    assert time.perf_counter() - start < 10

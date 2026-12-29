@@ -108,6 +108,8 @@ streamlit run app.py
   copy needs `SETUP_CODE`. Logins (`portal/store.py`): one-time passwords (`must_change`), lockout after 5 wrong attempts, sessions
   end when a password changes or a login is removed (`stamp`). Setup guide: `docs/customer_setup.md`. Tests: `tests/test_logins.py`;
   `tests/conftest.py` keeps tests on the demo setup.
+- 29 Dec: `run_promise_check` uses paired runs too (`_simulate_paired`, one random stream per order), so a rush flag or an
+  improvement never looks worse by chance. `simulate()` (validation, backtest) is unchanged. Gemini calls stop after `llm.TIMEOUT_S`.
 - Tests: `python -m pytest -q tests/`.
 - Gemini key and model: `rfq.llm.api_key()` and `model_name()` read GEMINI_API_KEY / GEMINI_MODEL, which Streamlit loads
   from `.streamlit/secrets.toml`; all Gemini calls must go through `rfq.llm`. `rfq.settings` (`get`/`put`/`delete`, table

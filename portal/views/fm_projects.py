@@ -23,16 +23,20 @@ opn = open_orders().set_index("Work order")
 pm = pm_of_part()
 full = {u["username"]: u["full_name"].replace(" (Project Manager)", "") for u in store.users(con)}
 pm_names = [u["username"] for u in store.users(con, "project_manager")]
-owner = customers.owners()
+owner, in_log = customers.owners(), set(p4.open_ids())
 rows = []
 for oid, r in c.iterrows():
     is_open = oid in opn.index
+    finish, on_time = r["finish"].date(), r["on_time"]
+    if oid in in_log and not is_open:      # still open in the log, finished by an update in the app
+        finish = p4.today()
+        on_time = finish <= r["due"].date()
     status = ("Open" if is_open else "Finished" if r["finish"] <= cut else "Not started")
     rows.append({"Work order": oid, "Part type": r["part"], "Qty": int(r["qty"]), "Status": status,
                  "Due date": r["due"].date(),
-                 "Finished / expected": (opn.at[oid, "Expected finish"] if is_open else r["finish"].date()),
+                 "Finished / expected": (opn.at[oid, "Expected finish"] if is_open else finish),
                  "Late risk": int(opn.at[oid, "Late risk"]) if is_open else None,
-                 "On time": ("" if status != "Finished" else "Yes" if r["on_time"] else "No"),
+                 "On time": ("" if status != "Finished" else "Yes" if on_time else "No"),
                  "PM": pm.get(r["part"], "-"), "Customer": owner.get(oid, ""), "Released": r["release"].date(),
                  "Steps": len(r["trace"]), "Rework visits": int(r["rework_visits"])})
 wo = pd.DataFrame(rows)

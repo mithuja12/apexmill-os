@@ -3,7 +3,7 @@ import streamlit as st
 
 from portal import auth, store, ui
 
-user = auth.require_role("factory_manager", "project_manager")
+user = auth.require_role(*store.ROLES)
 con = auth.get_con()
 
 if user["must_change"]:

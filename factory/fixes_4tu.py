@@ -49,7 +49,8 @@ def _kind(combo: tuple[str, ...]) -> str:
 def _simulate_crn(jobs: list, seed: int, delay_factor: float, improvements_: tuple[str, ...] = ()) -> dict:
     """Same model as factory.promise_4tu.simulate, with one random stream PER ORDER (common random numbers):
     an order draws the same waits and work times in every scenario, so the difference between two scenarios
-    is the action, not random noise. promise_4tu.simulate itself is unchanged (published numbers stay)."""
+    is the action, not random noise. The delivery check uses this too.
+    promise_4tu.simulate itself is unchanged (published validation and backtest numbers stay)."""
     md = p4.model()
     cap = dict(md["capacity"])
     b = md["bottlenecks"] + [None, None]

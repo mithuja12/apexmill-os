@@ -20,7 +20,7 @@
 | 1:30 | **Why orders are late** | Point at the first box | "Orders that need rework are late three times as often: 72%, against 23% for the rest." |
 | 1:50 | **Overview**, Help a late order | Choose **Case 61**, click **Find a fix** | "The app tests each change before suggesting it. For this order, doing the rework faster finishes it about 4 days sooner, and no other order is delayed." |
 | 2:30 | **Can we deliver?** | Keep **Ballnut**, **25**, **16/04/2012**. Click **Check this order** | "A customer wants 25 ballnuts by 16 April. Should we say yes?" |
-| 2:45 | **Can we deliver?** | Read the amber box, then the Why text | "Not by 16 April. There is only a 69% chance. Offer 2 May, when we are at least 85% sure. AI writes this explanation, but every number is calculated from the factory's own records." |
+| 2:45 | **Can we deliver?** | Read the amber box, then the Why text | "Not by 16 April. There is only a 70% chance. Offer 28 April, when we are at least 85% sure. AI writes this explanation, but every number is calculated from the factory's own records." |
 | 3:20 | **Work orders** | Click through the five tabs | "Every order, updates from the shop floor, and who manages what, in one place." |
 | 3:30 | Sign out, then **Customer** | Point at the main answer | "The customer sees only their own orders and when to expect them, so they don't have to call. The company names are examples." |
 | 3:40 | Any page | Finish | "The manager sees the problem, the reason and the next step, without needing to be a data expert." |
@@ -34,7 +34,7 @@
   forecast and 138 hours in reality. Single orders can still be far off, so use it as a guide, not a guarantee.
 - **Does it work without AI?** Yes. Without a Gemini key, the explanations use standard wording and the numbers stay the same.
 - **Why not just buy another Lapping machine?** The app can test that under "Would a change in the factory help?". For the
-  ballnut order, one more machine does not improve the chance of finishing on time.
+  ballnut order, one more machine makes almost no difference to the chance of finishing on time.
 
 ## If something goes wrong
 
